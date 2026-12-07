@@ -1,33 +1,129 @@
 
-import { View, Text, Pressable } from "react-native";
+import React from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  Image,
+} from "react-native";
+import { useRouter } from "expo-router";
+
+import Landing from "../../assets/images/Landing.jpg";
 
 export default function HomeScreen() {
+  const router = useRouter();
+
+  const handleGetStarted = () => {
+    router.navigate({
+      pathname: "/(auth)/auth",
+      params: { mode: "login" },
+    });
+  };
+
   return (
-    <View className="flex-1 items-center justify-center bg-slate-950 px-6">
-      
-      <Text className="text-4xl font-bold text-white">
-        TASKMASTER
-      </Text>
+    <View style={styles.container}>
 
-      <Text className="mt-3 text-base text-slate-400">
-        Manage your tasks smarter.
-      </Text>
+      {/* Background Image */}
+      <Image
+        source={Landing}
+        style={styles.backgroundImage}
+        resizeMode="cover"
+      />
 
-      <View className="mt-8 w-full rounded-2xl bg-slate-800 p-5">
-        <Text className="text-xl font-bold text-white">
-          Today's Tasks
+      {/* Landing Page Content */}
+      <View style={styles.content}>
+        <Text style={styles.title}>TASKMASTER</Text>
+
+        <Text style={styles.subtitle}>
+          Manage your tasks smarter.
         </Text>
 
-        <Text className="mt-2 text-sm text-slate-300">
-          Complete NativeWind configuration
-        </Text>
-
-        <Pressable className="mt-5 rounded-xl bg-violet-600 p-4">
-          <Text className="text-center font-bold text-white">
-            Get Started
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>
+            Today's Tasks
           </Text>
-        </Pressable>
+
+          <Text style={styles.description}>
+            Complete NativeWind configuration
+          </Text>
+
+          <Pressable
+            onPress={handleGetStarted}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>
+              Get Started
+            </Text>
+          </Pressable>
+        </View>
       </View>
+
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#0b0b14",
+  },
+
+  backgroundImage: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+  },
+
+  content: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+
+  title: {
+    fontSize: 36,
+    fontWeight: "bold",
+    color: "#0c0202",
+  },
+
+  subtitle: {
+    marginTop: 12,
+    fontSize: 16,
+    color: "#94A3B8",
+  },
+
+  card: {
+    width: "100%",
+    marginTop: 32,
+    padding: 20,
+    backgroundColor: "#1e293b6b",
+    borderRadius: 16,
+  },
+
+  cardTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+
+  description: {
+    marginTop: 8,
+    fontSize: 14,
+    color: "#CBD5E1",
+  },
+
+  button: {
+    marginTop: 20,
+    padding: 16,
+    backgroundColor: "#00000049",
+    borderRadius: 12,
+  },
+
+  buttonText: {
+    textAlign: "center",
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+});
