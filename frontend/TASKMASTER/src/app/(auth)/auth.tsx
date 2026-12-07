@@ -1,359 +1,317 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
   TextInput,
   Pressable,
   StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Keyboard,
 } from "react-native";
 
+import { useRouter } from "expo-router";
+
+import Landing from "../../../assets/images/dow.jpg";
+
 export default function AuthScreen() {
+  // Login is shown first
   const [isLogin, setIsLogin] = useState(true);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const router = useRouter();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  // Detect keyboard visibility
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSubscription = Keyboard.addListener(showEvent, () => {
+      setKeyboardVisible(true);
+    });
+
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
   const handleSubmit = () => {
+    Keyboard.dismiss();
+
+
     if (isLogin) {
       console.log("Login:", email, password);
+      router.replace("/home")
     } else {
       console.log("Signup:", name, email, password, confirmPassword);
     }
   };
 
+  const toggleAuthMode = () => {
+    Keyboard.dismiss();
+    setIsLogin((previous) => !previous);
+  };
+
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
+    <View style={styles.container}>
+      {/* Background Image */}
+      <Image
+        source={Landing}
+        style={styles.backgroundImage}
+        resizeMode="cover"
+      />
+
+      {/* Dark Overlay */}
+      <View style={styles.overlay} />
+
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
       >
-        {/* Background Decoration */}
-        <View style={styles.glowOne} />
-        <View style={styles.glowTwo} />
-
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.logo}>TASKMASTER</Text>
-          <Text style={styles.tagline}>
-            Organize your work. Own your time.
-          </Text>
-        </View>
-
-        {/* Glass Card */}
-        <View style={styles.card}>
-
-          {/* Toggle */}
-          <View style={styles.toggleContainer}>
-            <Pressable
-              onPress={() => setIsLogin(true)}
-              style={[
-                styles.toggleButton,
-                isLogin && styles.activeToggle,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.toggleText,
-                  isLogin && styles.activeToggleText,
-                ]}
-              >
-                Login
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setIsLogin(false)}
-              style={[
-                styles.toggleButton,
-                !isLogin && styles.activeToggle,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.toggleText,
-                  !isLogin && styles.activeToggleText,
-                ]}
-              >
-                Sign Up
-              </Text>
-            </Pressable>
-          </View>
-
-          {/* Title */}
-          <Text style={styles.title}>
-            {isLogin ? "Welcome Back!" : "Create Account"}
-          </Text>
-
-          <Text style={styles.description}>
-            {isLogin
-              ? "Login to continue managing your tasks."
-              : "Join TaskMaster and boost your productivity."}
-          </Text>
-
-          {/* Signup Name */}
-          {!isLogin && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your name"
-                placeholderTextColor="#88889A"
-                value={name}
-                onChangeText={setName}
-              />
-            </View>
-          )}
-
-          {/* Email */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email Address</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              placeholderTextColor="#88889A"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              value={email}
-              onChangeText={setEmail}
-            />
-          </View>
-
-          {/* Password */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your password"
-              placeholderTextColor="#88889A"
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
-          </View>
-
-          {/* Confirm Password */}
-          {!isLogin && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Confirm Password</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Confirm your password"
-                placeholderTextColor="#88889A"
-                secureTextEntry
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-              />
-            </View>
-          )}
-
-          {/* Forgot Password */}
-          {isLogin && (
-            <Pressable style={styles.forgotButton}>
-              <Text style={styles.forgotText}>
-                Forgot Password?
-              </Text>
-            </Pressable>
-          )}
-
-          {/* Submit */}
-          <Pressable
-            onPress={handleSubmit}
-            style={styles.submitButton}
-          >
-            <Text style={styles.submitText}>
-              {isLogin ? "Login" : "Create Account"}
+        {/* Bottom Aligned Content */}
+        <View style={styles.contentArea}>
+          {/* Intro */}
+          <View style={styles.intro}>
+            <Text style={styles.heading}>
+              {isLogin ? "Welcome Back." : "Get Started."}
             </Text>
-          </Pressable>
 
-          {/* Bottom Toggle */}
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>
+            <Text style={styles.introText}>
               {isLogin
-                ? "Don't have an account? "
-                : "Already have an account? "}
+                ? "Stay focused, stay organized, and take control of your day. Login to continue your productivity journey with TaskMaster."
+                : "Bring all your tasks, projects, and priorities together. Create your account and start organizing your day."}
             </Text>
-
-            <Pressable
-              onPress={() => setIsLogin(!isLogin)}
-            >
-              <Text style={styles.footerLink}>
-                {isLogin ? "Sign Up" : "Login"}
-              </Text>
-            </Pressable>
           </View>
 
+          {/* Auth Section */}
+          <View
+            style={[
+              styles.authSection,
+              {
+                marginBottom: keyboardVisible ? 12 : 60,
+              },
+            ]}
+          >
+            {/* Name */}
+            {!isLogin && (
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Full Name</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your name"
+                  placeholderTextColor="#999"
+                  value={name}
+                  onChangeText={setName}
+                  returnKeyType="next"
+                />
+              </View>
+            )}
+
+            {/* Email */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Email Address</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your email"
+                placeholderTextColor="#999"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                value={email}
+                onChangeText={setEmail}
+                returnKeyType="next"
+              />
+            </View>
+
+            {/* Password */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Password</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your password"
+                placeholderTextColor="#999"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                returnKeyType={isLogin ? "done" : "next"}
+              />
+            </View>
+
+            {/* Confirm Password */}
+            {!isLogin && (
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Confirm Password</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Confirm your password"
+                  placeholderTextColor="#999"
+                  secureTextEntry
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  returnKeyType="done"
+                />
+              </View>
+            )}
+
+            {/* Forgot Password */}
+            {isLogin && (
+              <Pressable style={styles.forgotButton}>
+                <Text style={styles.forgotText}>
+                  Forgot Password?
+                </Text>
+              </Pressable>
+            )}
+
+            {/* Submit Button */}
+            <Pressable
+              onPress={handleSubmit}
+              
+              style={styles.submitButton}
+            >
+              <Text style={styles.submitText} >
+                {isLogin ? "Login" : "Create Account"}
+              </Text>
+            </Pressable>
+
+            {/* Bottom Login / Signup Link */}
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>
+                {isLogin
+                  ? "Don't have an account? "
+                  : "Already have an account? "}
+              </Text>
+
+              <Pressable onPress={toggleAuthMode}>
+                <Text style={styles.footerLink}>
+                  {isLogin ? "Sign Up" : "Login"}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Bottom Text */}
+          {!keyboardVisible && (
+            <Text style={styles.bottomText}>
+              Your productivity journey starts here.
+            </Text>
+          )}
         </View>
-
-        <Text style={styles.bottomText}>
-          Your productivity journey starts here.
-        </Text>
-
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B0B14",
+    backgroundColor: "#080810",
   },
 
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
+  backgroundImage: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+  },
+
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(0, 0, 0, 0.68)",
+  },
+
+  keyboardContainer: {
+    flex: 1,
+  },
+
+  contentArea: {
+    flex: 1,
     paddingHorizontal: 24,
-    paddingVertical: 45,
-    overflow: "hidden",
+    paddingTop: 8,
+    paddingBottom: 12,
+    justifyContent: "flex-end",
   },
 
-  glowOne: {
-    position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: "#6D28D9",
-    opacity: 0.18,
-    top: 50,
-    left: -120,
+  intro: {
+    marginBottom: 20,
   },
 
-  glowTwo: {
-    position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: "#2563EB",
-    opacity: 0.15,
-    bottom: 40,
-    right: -120,
-  },
-
-  header: {
-    alignItems: "center",
-    marginBottom: 32,
-  },
-
-  logo: {
+  heading: {
+    color: "#FFFFFF",
     fontSize: 30,
     fontWeight: "800",
-    letterSpacing: 2,
-    color: "#FFFFFF",
+    letterSpacing: 0.5,
   },
 
-  tagline: {
-    color: "#A1A1AA",
+  introText: {
+    color: "#D4D4DC",
     fontSize: 13,
-    marginTop: 8,
+    lineHeight: 19,
+    marginTop: 7,
+    maxWidth: 340,
   },
 
-  card: {
+  authSection: {
     width: "100%",
-    maxWidth: 440,
-    padding: 25,
-    borderRadius: 24,
-    backgroundColor: "rgba(255,255,255,0.07)",
+  },
+
+  inputGroup: {
+    marginBottom: 10,
+  },
+
+  label: {
+    color: "#F4F4F5",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 5,
+  },
+
+  input: {
+    height: 43,
+    borderRadius: 9,
+    paddingHorizontal: 13,
+    color: "#FFFFFF",
+    fontSize: 13,
+    backgroundColor: "rgba(255,255,255,0.10)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.16)",
   },
 
-  toggleContainer: {
-    flexDirection: "row",
-    backgroundColor: "rgba(0,0,0,0.25)",
-    borderRadius: 12,
-    padding: 5,
-    marginBottom: 30,
-  },
-
-  toggleButton: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderRadius: 9,
-  },
-
-  activeToggle: {
-    backgroundColor: "#7C3AED",
-  },
-
-  toggleText: {
-    color: "#A1A1AA",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
-  activeToggleText: {
-    color: "#FFFFFF",
-  },
-
-  title: {
-    fontSize: 27,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-
-  description: {
-    fontSize: 13,
-    color: "#A1A1AA",
-    marginTop: 8,
-    marginBottom: 25,
-  },
-
-  inputGroup: {
-    marginBottom: 18,
-  },
-
-  label: {
-    color: "#E4E4E7",
-    fontSize: 13,
-    fontWeight: "600",
-    marginBottom: 9,
-  },
-
-  input: {
-    height: 52,
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    color: "#FFFFFF",
-    fontSize: 14,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-
   forgotButton: {
     alignSelf: "flex-end",
-    marginBottom: 22,
+    marginBottom: 12,
   },
 
   forgotText: {
-    color: "#A78BFA",
-    fontSize: 13,
+    color: "#C4A7FF",
+    fontSize: 11,
     fontWeight: "600",
   },
 
   submitButton: {
-    height: 54,
-    borderRadius: 12,
+    height: 46,
+    borderRadius: 10,
     backgroundColor: "#7C3AED",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 5,
+    marginTop: 3,
   },
 
   submitText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "700",
   },
 
@@ -361,24 +319,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 25,
+    marginTop: 15,
   },
 
   footerText: {
-    color: "#A1A1AA",
-    fontSize: 13,
+    color: "#B4B4BE",
+    fontSize: 11,
   },
 
   footerLink: {
-    color: "#A78BFA",
-    fontSize: 13,
+    color: "#C4A7FF",
+    fontSize: 11,
     fontWeight: "700",
   },
 
   bottomText: {
-    color: "#71717A",
-    fontSize: 12,
-    marginTop: 25,
+    color: "#92929E",
+    fontSize: 10,
+    marginTop: 16,
     textAlign: "center",
   },
 });

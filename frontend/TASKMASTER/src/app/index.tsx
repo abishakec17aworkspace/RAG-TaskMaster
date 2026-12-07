@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 
-import Landing from "../../assets/images/Landing.jpg";
+import Landing from "../../assets/images/Kry-Task.png";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -31,42 +31,52 @@ export default function HomeScreen() {
         resizeMode="cover"
       />
 
-      {/* Landing Page Content */}
-      <View style={styles.content}>
-        <Text style={styles.title}>TASKMASTER</Text>
+      {/* Login Button */}
+      <Pressable
+        onPress={handleGetStarted}
+        style={styles.loginButton}
+      >
+        <Text style={styles.loginText}>Login</Text>
+      </Pressable>
 
-        <Text style={styles.subtitle}>
-          Manage your tasks smarter.
-        </Text>
+      {/* Bottom Content */}
+<View style={styles.content}>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>
-            Today's Tasks
-          </Text>
+  <Text style={styles.subtitle}>
+    Manage your tasks smarter.
+  </Text>
 
-          <Text style={styles.description}>
-            Complete NativeWind configuration
-          </Text>
+  <View style={styles.descriptionContainer}>
 
-          <Pressable
-            onPress={handleGetStarted}
-            style={styles.button}
-          >
-            <Text style={styles.buttonText}>
-              Get Started
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+    <Text style={styles.description}>
+      Plan smarter. Stay organized. Get things done.
+      TaskMaster brings your tasks, projects, and
+      priorities together in one place so you can
+      focus on what truly matters.
+    </Text>
+
+    <Pressable
+      onPress={handleGetStarted}
+      style={styles.arrowButton}
+    >
+      <Text style={styles.arrowText}>↗</Text>
+    </Pressable>
+
+  </View>
+
+</View>
 
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+
+  /* Paragraph + Arrow Side by Side */
+  const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    backgroundColor: "#0b0b14",
+    backgroundColor: "#070707",
   },
 
   backgroundImage: {
@@ -75,55 +85,72 @@ const styles = StyleSheet.create({
     height: "100%",
   },
 
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 24,
+  /* Login Button */
+  loginButton: {
+    position: "absolute",
+    top: 55,
+    right: 24,
+    zIndex: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    borderRadius: 22,
+    backgroundColor: "rgb(20, 20, 20)",
   },
 
-  title: {
-    fontSize: 36,
-    fontWeight: "bold",
-    color: "#0c0202",
+  loginText: {
+    color: "#ec0f0faf",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  /* Bottom Content */
+  content: {
+    position: "absolute",
+    bottom: 60,
+    left: 10,
+    right: 10,
+    paddingHorizontal: 22,
+    paddingVertical: 28,
+    borderRadius: 24,
   },
 
   subtitle: {
+    marginTop: 6,
+    fontSize: 14,
+    color: "#E2E8F0",
+  },
+
+  /* Paragraph + Arrow Side by Side */
+  descriptionContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 15,
     marginTop: 12,
-    fontSize: 16,
-    color: "#94A3B8",
-  },
-
-  card: {
-    width: "100%",
-    marginTop: 32,
-    padding: 20,
-    backgroundColor: "#1e293b6b",
-    borderRadius: 16,
-  },
-
-  cardTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#FFFFFF",
   },
 
   description: {
-    marginTop: 8,
-    fontSize: 14,
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 19,
     color: "#CBD5E1",
   },
 
-  button: {
-    marginTop: 20,
-    padding: 16,
-    backgroundColor: "#00000049",
-    borderRadius: 12,
+  /* Circular Arrow Button */
+  arrowButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#f70606",
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 6,
   },
 
-  buttonText: {
-    textAlign: "center",
-    fontWeight: "bold",
+  arrowText: {
     color: "#FFFFFF",
+    fontSize: 36,
+    fontWeight: "bold",
   },
+
 });
