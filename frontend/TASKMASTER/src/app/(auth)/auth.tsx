@@ -19,6 +19,7 @@ import * as SecureStore from "expo-secure-store";
 
 import Landing from "../../../assets/images/dow.jpg";
 import { loginUser, signupUser } from "../../services/authService";
+import { useAuth } from "@/context/AuthContext";
 
 export default function AuthScreen() {
   const [isLogin, setIsLogin] = useState(true);
@@ -26,6 +27,7 @@ export default function AuthScreen() {
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
+  const { checkAuth } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -58,7 +60,10 @@ export default function AuthScreen() {
 
     // Basic validation
     if (!email.trim() || !password.trim()) {
-      Alert.alert("Missing Fields", "Please enter your email and password.");
+      Alert.alert(
+        "Missing Fields",
+        "Please enter your email and password."
+      );
       return;
     }
 
@@ -99,6 +104,15 @@ export default function AuthScreen() {
           result.refresh_token
         );
 
+        // Verify the saved session
+        const isAuthenticated = await checkAuth();
+
+        if (!isAuthenticated) {
+          throw new Error(
+            "Login succeeded, but the session could not be verified. Please check your backend authentication endpoint."
+          );
+        }
+
         Alert.alert("Success", "Login successful!");
 
         router.replace("/home");
@@ -136,6 +150,15 @@ export default function AuthScreen() {
           "refresh_token",
           result.refresh_token
         );
+
+        // Verify the saved session
+        const isAuthenticated = await checkAuth();
+
+        if (!isAuthenticated) {
+          throw new Error(
+            "Account created, but the session could not be verified. Please check your backend authentication endpoint."
+          );
+        }
 
         Alert.alert("Success", "Account created successfully!");
 

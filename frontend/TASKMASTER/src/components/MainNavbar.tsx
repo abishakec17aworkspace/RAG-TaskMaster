@@ -52,7 +52,7 @@ export default function MainNavbar({
           onPress={onNotifications}
           style={styles.iconButton}
         >
-          <Bell size={24} color="#333333" />
+          <Bell size={24} color="#faf9f9" />
         </Pressable>
 
         {/* Profile */}
@@ -60,7 +60,7 @@ export default function MainNavbar({
           onPress={onProfile}
           style={styles.iconButton}
         >
-          <CircleUserRound size={26} color="#333333" />
+          <CircleUserRound size={26} color="#fcf7f7" />
         </Pressable>
 
       </View>
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
 
   container: {
     height: 65,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#0603083a",
 
     flexDirection: "row",
     alignItems: "center",
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: 20,
 
-    borderBottomWidth: 1,
-    borderBottomColor: "#EEEEEE",
+    // borderBottomWidth: 1,
+    // borderBottomColor: "#eeeeee27",
   },
 
   brandContainer: {
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   brandText: {
     fontSize: 22,
     fontWeight: "bold",
-    color: "#6C5CE7",
+    color: "#fafafd",
   },
 
   actionsContainer: {
