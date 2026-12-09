@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 
 import {
   View,
@@ -9,31 +9,22 @@ import {
   ImageBackground,
 } from "react-native";
 
-import { Calendar } from "react-native-calendars";
+import {
+  ListTodo,
+  Clock3,
+  Sparkles,
+} from "lucide-react-native";
 
-import Landing from "../../../assets/images/Vio.jpg";
+import Landing from "../../../assets/images/Viol.jpg";
 
+// Dashboard Components
 import WeeklyActivityChart from "../../components/Dashboard/WeeklyActivityChart";
-import PendingTasksCard from "../../components/Dashboard/PendingTasksCard";
+import TodayTasksTimeline from "../../components/Dashboard/TodayTasksTimeline";
+import AddTaskButton from "../../components/Dashboard/AddTaskButton";
+import TaskStatsBar from "@/components/Dashboard/TaskStatsBar";
+import CalendarSection from "@/components/Dashboard/CalendarSection";
 
 export default function HomeScreen() {
-  const today = new Date();
-
-  const localDate = `${today.getFullYear()}-${String(
-    today.getMonth() + 1
-  ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-
-  const [selectedDate, setSelectedDate] = useState(localDate);
-
-  const selected = new Date(`${selectedDate}T00:00:00`);
-
-  const selectedDay = String(selected.getDate()).padStart(2, "0");
-
-  const selectedMonth = selected.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-
   return (
     <ImageBackground
       source={Landing}
@@ -46,77 +37,120 @@ export default function HomeScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          {/* Dashboard Heading */}
+          {/* WELCOME HEADER */}
+
           <View style={styles.headingContainer}>
-            <Text style={styles.heading2}>
-              Dashboard, glance up on your tasks !
+            <View>
+              <Text style={styles.welcomeText}>
+                Welcome Back 👋
+              </Text>
+
+              <Text style={styles.heading}>
+                Here's your productivity overview.
+              </Text>
+            </View>
+          </View>
+
+          {/* TASK STATISTICS */}
+
+          <TaskStatsBar
+            total={24}
+            priority={6}
+            finished={12}
+            pending={8}
+            failed={2}
+          />
+
+          {/* CALENDAR COMPONENT */}
+
+          <CalendarSection />
+
+          {/* TODAY'S TASKS */}
+
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionTitleContainer}>
+              <ListTodo size={19} color="#B99AFF" />
+
+              <Text style={styles.sectionTitle}>
+                Today's Tasks
+              </Text>
+            </View>
+
+            <Text style={styles.sectionSubtitle}>
+              Your daily activities
             </Text>
           </View>
 
-          {/* Calendar */}
-          <View style={styles.calendarCard}>
-            <Calendar
-              firstDay={1}
-              enableSwipeMonths={true}
-              hideExtraDays={true}
-              onDayPress={(day) => {
-                setSelectedDate(day.dateString);
-              }}
-              markedDates={{
-                [selectedDate]: {
-                  selected: true,
-                  selectedColor: "#783BFF",
-                  selectedTextColor: "#FFFFFF",
-                },
-              }}
-              renderHeader={() => (
-                <View style={styles.customHeader}>
-                  <Text style={styles.monthName}>
-                    {selectedDay} {selectedMonth}
-                  </Text>
-                </View>
-              )}
-              renderArrow={(direction) => (
-                <Text style={styles.arrow}>
-                  {direction === "left" ? "‹" : "›"}
+          <View style={styles.timelineContainer}>
+            <TodayTasksTimeline />
+          </View>
+
+          {/* WEEKLY ACTIVITY */}
+
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionTitleContainer}>
+              <Clock3 size={19} color="#B99AFF" />
+
+              <Text style={styles.sectionTitle}>
+                Weekly Activity
+              </Text>
+            </View>
+
+            <Text style={styles.sectionSubtitle}>
+              This week
+            </Text>
+          </View>
+
+          <View style={styles.weeklyChartContainer}>
+            <WeeklyActivityChart />
+          </View>
+
+          {/* AI PRODUCTIVITY INSIGHT */}
+
+          <View style={styles.aiInsightCard}>
+            <View style={styles.aiInsightHeader}>
+              <View style={styles.aiIconContainer}>
+                <Sparkles size={19} color="#D5B8FF" />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.aiTitle}>
+                  AI Productivity Insight
                 </Text>
-              )}
-              theme={{
-                calendarBackground: "transparent",
-                backgroundColor: "transparent",
-                textSectionTitleColor: "#777780",
-                textDayHeaderFontSize: 11,
-                textDayHeaderFontWeight: "700",
-                dayTextColor: "#FFFFFF",
-                textDisabledColor: "#494950",
-                todayTextColor: "#A98AFF",
-                textDayFontSize: 14,
-                textDayFontWeight: "500",
-                arrowColor: "#FFFFFF",
-              }}
-              style={styles.calendar}
-            />
+
+                <Text style={styles.aiSubtitle}>
+                  Your personal productivity assistant
+                </Text>
+              </View>
+            </View>
+
+            <Text style={styles.aiDescription}>
+              You have 8 pending tasks. Try completing your
+              high-priority tasks first to stay on schedule
+              and improve your productivity.
+            </Text>
+
+            <Text style={styles.aiNote}>
+              Sample insight · AI integration coming soon
+            </Text>
           </View>
 
-          {/* Weekly Activity - Full Width */}
-          <View style={{ width: "100%", marginTop: 10 }}>
-  <WeeklyActivityChart />
-</View>
-
-          {/* Pending Tasks - Full Width */}
-          <View style={styles.pendingTasksContainer}>
-            <PendingTasksCard
-              pendingCount={8}
-              todayCount={3}
-              overdueCount={2}
-            />
-          </View>
+          <View style={styles.bottomSpace} />
 
         </ScrollView>
+
+        {/* ADD TASK BUTTON */}
+
+        <AddTaskButton />
+
       </View>
     </ImageBackground>
   );
 }
+
+// --------------------------------------------------
+// STYLES
+// --------------------------------------------------
 
 const styles = StyleSheet.create({
   background: {
@@ -135,70 +169,123 @@ const styles = StyleSheet.create({
 
   content: {
     padding: 15,
-    paddingTop: 80,
-    paddingBottom: 40,
+    paddingTop: 20,
+    paddingBottom: 100,
   },
+
+  // WELCOME HEADER
 
   headingContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-start",
-    alignItems: "baseline",
-    padding: 10,
-    marginBottom: 2,
+    marginBottom: 20,
+    paddingHorizontal: 3,
   },
 
-  heading2: {
-    fontSize: 12,
-    fontWeight: "bold",
-    color: "#fafafd8f",
-    marginBottom: 10,
-  },
-
-  calendarCard: {
-    backgroundColor: "rgba(32, 32, 36, 0.25)",
-    borderRadius: 20,
-    paddingHorizontal: 6,
-    paddingVertical: 8,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(248, 239, 239, 0.31)",
-  },
-
-  calendar: {
-    backgroundColor: "transparent",
-  },
-
-  customHeader: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 5,
-  },
-
-  monthName: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#f2f0f8bd",
-    marginTop: 2,
-  },
-
-  arrow: {
+  welcomeText: {
+    fontSize: 23,
+    fontWeight: "800",
     color: "#FFFFFF",
-    fontSize: 20,
-    textAlign: "center",
-    width: 36,
-    height: 36,
-    lineHeight: 34,
+    marginBottom: 5,
   },
 
-  // Full-width chart
+  heading: {
+    fontSize: 12,
+    color: "#D0C5E0",
+    fontWeight: "500",
+  },
+
+  // SECTION HEADERS
+
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 10,
+    marginBottom: 12,
+    paddingHorizontal: 3,
+  },
+
+  sectionTitleContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+
+  sectionSubtitle: {
+    fontSize: 10,
+    color: "#C0B5D0",
+  },
+
+  // TODAY'S TASKS
+
+  timelineContainer: {
+    marginBottom: 15,
+  },
+
+  // WEEKLY CHART
+
   weeklyChartContainer: {
     width: "100%",
-    marginTop: 18,
+    marginBottom: 20,
   },
 
-  // Full-width pending tasks card
-  pendingTasksContainer: {
-    width: "100%",
-    marginTop: 15,
+  // AI INSIGHT
+
+  aiInsightCard: {
+    backgroundColor: "rgba(74, 42, 112, 0.55)",
+    borderRadius: 17,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(185, 154, 255, 0.35)",
+    marginTop: 5,
+  },
+
+  aiInsightHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    marginBottom: 13,
+  },
+
+  aiIconContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: "rgba(185,154,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  aiTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+
+  aiSubtitle: {
+    fontSize: 10,
+    color: "#C4B3DF",
+    marginTop: 3,
+  },
+
+  aiDescription: {
+    fontSize: 12,
+    color: "#E4D9F2",
+    lineHeight: 20,
+  },
+
+  aiNote: {
+    fontSize: 9,
+    color: "#B99AFF",
+    marginTop: 12,
+  },
+
+  bottomSpace: {
+    height: 35,
   },
 });

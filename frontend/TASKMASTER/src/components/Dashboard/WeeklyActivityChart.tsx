@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -32,11 +32,16 @@ const pendingData = [
 export default function WeeklyActivityChart() {
   const { width } = useWindowDimensions();
 
-  const chartWidth = width - 70;
+  // Screen width minus dashboard padding and card padding
+  const chartWidth = width - 30 - 28 - 25;
+
+  // Equal spacing for all seven days
+  const spacing = (chartWidth - 30) / 6;
 
   return (
     <View style={styles.card}>
-      {/* Header */}
+
+      {/* Heading */}
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Weekly Activity</Text>
@@ -61,32 +66,36 @@ export default function WeeklyActivityChart() {
         </View>
       </View>
 
-      {/* Chart */}
+      {/* Full Width Graph */}
       <View style={styles.chartContainer}>
         <LineChart
           data={weeklyData}
           data2={pendingData}
+
           parentWidth={chartWidth}
-          height={180}
+          width={chartWidth}
+          height={100}
+
           maxValue={8}
           noOfSections={4}
-          spacing={chartWidth / 7.5}
+
+          spacing={spacing}
           initialSpacing={15}
-          endSpacing={10}
+          endSpacing={15}
 
           color1="#A98AFF"
           color2="#F0A6C8"
 
-          thickness={3}
-          thickness2={3}
+          thickness={2.5}
+          thickness2={2.5}
 
           dataPointsColor1="#A98AFF"
           dataPointsColor2="#F0A6C8"
-          dataPointsRadius={5}
+          dataPointsRadius={3}
 
           yAxisTextStyle={{
             color: "#AFA6BC",
-            fontSize: 10,
+            fontSize: 9,
           }}
 
           xAxisLabelTextStyle={{
@@ -98,11 +107,11 @@ export default function WeeklyActivityChart() {
           yAxisColor="transparent"
           rulesColor="rgba(255,255,255,0.13)"
 
-          yAxisLabelWidth={25}
+          yAxisLabelWidth={10}
           rulesType="solid"
 
           hideDataPoints={false}
-          curved={false}
+          curved={true}
           isAnimated
           animationDuration={800}
         />
@@ -114,11 +123,9 @@ export default function WeeklyActivityChart() {
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    padding: 18,
-    borderRadius: 20,
+    padding: 14,
+    borderRadius: 18,
     backgroundColor: "rgba(32, 32, 36, 0.30)",
-    borderWidth: 0,
-    borderColor: "rgba(248, 239, 239, 0.16)",
     overflow: "hidden",
   },
 
@@ -129,61 +136,61 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: "bold",
     color: "#FFFFFF",
   },
 
   subtitle: {
-    fontSize: 11,
+    fontSize: 10,
     color: "#C9C1D5",
-    marginTop: 5,
+    marginTop: 4,
   },
 
   weekLabel: {
-    fontSize: 11,
+    fontSize: 10,
     color: "#C4ACFF",
     backgroundColor: "rgba(169,138,255,0.15)",
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
     borderRadius: 15,
   },
 
   legend: {
     flexDirection: "row",
-    gap: 20,
-    marginTop: 24,
-    marginBottom: 20,
+    gap: 16,
+    marginTop: 14,
+    marginBottom: 8,
   },
 
   legendItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: 6,
   },
 
   completedDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
     backgroundColor: "#A98AFF",
   },
 
   pendingDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
     backgroundColor: "#F0A6C8",
   },
 
   legendText: {
-    fontSize: 11,
+    fontSize: 10,
     color: "#D0C9DC",
   },
 
   chartContainer: {
     width: "100%",
     alignItems: "center",
-    marginTop: 5,
+    marginTop: 2,
   },
 });

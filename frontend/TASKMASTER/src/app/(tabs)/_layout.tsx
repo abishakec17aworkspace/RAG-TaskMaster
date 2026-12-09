@@ -1,124 +1,62 @@
 
 import React from "react";
+import { View, StyleSheet } from "react-native";
 import { Tabs } from "expo-router";
-
-import {
-  LayoutDashboard,
-  ListChecks,
-  Users,
-  Sparkles,
-} from "lucide-react-native";
-
-import { Alert, View, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import MainNavbar from "../../components/MainNavbar";
+import TopNavbar from "../../components/Navigation/TopNavbar";
 
 export default function TabLayout() {
-  const handleAddTask = () => {
-    Alert.alert("Add Task", "Create a new task.");
-  };
-
-  const handleNotifications = () => {
-    Alert.alert("Notifications", "Your notifications will appear here.");
-  };
-
-  const handleProfile = () => {
-    Alert.alert("Profile", "Your profile will appear here.");
-  };
-
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <Tabs
-        screenOptions={{
-          headerShown: true,
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <View style={styles.container}>
 
-          animation: "fade",
-          lazy: true,
-          freezeOnBlur: true,
+        {/* Static navigation - outside Tabs */}
+        <TopNavbar />
 
-          // Transparent header
-          headerTransparent: true,
-          header: () => (
-            <View style={styles.header}>
-              <MainNavbar
-                onAddTask={handleAddTask}
-                onNotifications={handleNotifications}
-                onProfile={handleProfile}
-              />
-            </View>
-          ),
+        {/* Only the screen content changes */}
+        <View style={styles.content}>
+          <Tabs
+            screenOptions={{
+              headerShown: false,
+              animation: "fade",
+              lazy: true,
+              freezeOnBlur: true,
+              tabBarStyle: {
+                display: "none",
+              },
+            }}
+          >
+            <Tabs.Screen name="index" />
+            <Tabs.Screen name="tasks" />
+            <Tabs.Screen name="ai-generation" />
 
-          // Tab bar
-          tabBarActiveTintColor: "#6C5CE7",
-          tabBarInactiveTintColor: "#888888",
+            <Tabs.Screen
+              name="groups"
+              options={{
+                href: null,
+              }}
+            />
+          </Tabs>
+        </View>
 
-          tabBarStyle: {
-            height: 120,
-            backgroundColor: "#FFFFFF",
-            borderTopWidth: 1,
-            borderTopColor: "#EEEEEE",
-            paddingTop: 8,
-            paddingBottom: 5,
-          },
-
-          tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: "600",
-          },
-        }}
-      >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: "Overview",
-            tabBarIcon: ({ color }) => (
-              <LayoutDashboard size={23} color={color} />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="tasks"
-          options={{
-            title: "My Tasks",
-            tabBarIcon: ({ color }) => (
-              <ListChecks size={23} color={color} />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="groups"
-          options={{
-            title: "Groups",
-            tabBarIcon: ({ color }) => (
-              <Users size={23} color={color} />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="ai-generation"
-          options={{
-            title: "AI Generation",
-            tabBarIcon: ({ color }) => (
-              <Sparkles size={23} color={color} />
-            ),
-          }}
-        />
-      </Tabs>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: "transparent",
+    backgroundColor: "#100D18",
   },
 
-  header: {
-    backgroundColor: "transparent",
+  container: {
+    flex: 1,
+    backgroundColor: "#100D18",
+  },
+
+  content: {
+    flex: 1,
   },
 });
