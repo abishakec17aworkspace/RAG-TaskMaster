@@ -21,8 +21,9 @@ import {
   CalendarDays,
   Clock3,
   Sparkles,
-  TrendingUp,
+  Plus,
   Target,
+  TrendingUp,
 } from "lucide-react-native";
 
 // Dashboard Components
@@ -41,7 +42,12 @@ const COLORS = {
   darkMuted: "#686870",
 };
 
-type SectionId = "calendar" | "activity" | "insights";
+type SectionId =
+  | "today"
+  | "statistics"
+  | "calendar"
+  | "activity"
+  | "insights";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -55,38 +61,75 @@ export default function Dashboard() {
     );
   };
 
-  // Only these three sections are dropdowns
   const sections = [
+    {
+      id: "today" as SectionId,
+      title: "Today's Tasks",
+      subtitle: "Your daily task timeline",
+      icon: ListTodo,
+      number: "01",
+    },
+    {
+      id: "statistics" as SectionId,
+      title: "Task Statistics",
+      subtitle: "Track your productivity",
+      icon: ChartNoAxesCombined,
+      number: "02",
+    },
     {
       id: "calendar" as SectionId,
       title: "Calendar Overview",
       subtitle: "Your schedule and deadlines",
       icon: CalendarDays,
-      number: "01",
+      number: "03",
     },
     {
       id: "activity" as SectionId,
       title: "Weekly Activity",
       subtitle: "Your weekly performance",
       icon: Clock3,
-      number: "02",
+      number: "04",
     },
     {
       id: "insights" as SectionId,
       title: "AI Productivity Insights",
       subtitle: "Suggestions to work smarter",
       icon: Sparkles,
-      number: "03",
+      number: "05",
     },
   ];
 
   const renderSectionContent = (section: SectionId) => {
     switch (section) {
+      case "today":
+        return <TodayTasksTimeline />;
+
+      case "statistics":
+        return (
+          <View style={styles.componentContainer}>
+            <TaskStatsBar
+              total={24}
+              priority={6}
+              finished={12}
+              pending={8}
+              failed={2}
+            />
+          </View>
+        );
+
       case "calendar":
-        return <CalendarSection />;
+        return (
+          <View style={styles.componentContainer}>
+            <CalendarSection />
+          </View>
+        );
 
       case "activity":
-        return <WeeklyActivityChart />;
+        return (
+          <View style={styles.componentContainer}>
+            <WeeklyActivityChart />
+          </View>
+        );
 
       case "insights":
         return (
@@ -108,7 +151,6 @@ export default function Dashboard() {
 
             <View style={styles.insightSuggestion}>
               <Target size={17} color={COLORS.red} />
-
               <Text style={styles.suggestionText}>
                 Try completing your priority tasks before moving to
                 smaller tasks.
@@ -122,10 +164,7 @@ export default function Dashboard() {
               }
             >
               <Sparkles size={16} color={COLORS.white} />
-
-              <Text style={styles.askAIText}>
-                Ask Kry AI
-              </Text>
+              <Text style={styles.askAIText}>Ask Kry AI</Text>
             </Pressable>
 
             <Text style={styles.sampleNote}>
@@ -142,7 +181,7 @@ export default function Dashboard() {
 
   return (
     <ImageBackground
-      source={require("../../../assets/images/Kry-Task.png")}
+      source={require("../../../assets/images/Viol.jpg")}
       style={styles.background}
       resizeMode="cover"
     >
@@ -160,9 +199,7 @@ export default function Dashboard() {
           {/* HEADER */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.greeting}>
-                WELCOME BACK
-              </Text>
+              <Text style={styles.greeting}>WELCOME BACK</Text>
 
               <Text style={styles.headerTitle}>
                 Your Workspace
@@ -178,7 +215,7 @@ export default function Dashboard() {
             </View>
           </View>
 
-          {/* DAILY OVERVIEW */}
+          {/* DAILY PROGRESS CARD */}
           <View style={styles.progressCard}>
             <View style={styles.progressTop}>
               <View style={styles.progressTitleContainer}>
@@ -190,7 +227,6 @@ export default function Dashboard() {
                   <Text style={styles.progressTitle}>
                     Daily Overview
                   </Text>
-
                   <Text style={styles.progressSubtitle}>
                     Keep moving forward
                   </Text>
@@ -198,9 +234,7 @@ export default function Dashboard() {
               </View>
 
               <View style={styles.todayBadge}>
-                <Text style={styles.todayBadgeText}>
-                  TODAY
-                </Text>
+                <Text style={styles.todayBadgeText}>TODAY</Text>
               </View>
             </View>
 
@@ -216,9 +250,7 @@ export default function Dashboard() {
               </View>
 
               <View style={styles.progressCircle}>
-                <Text style={styles.progressCircleText}>
-                  GO
-                </Text>
+                <Text style={styles.progressCircleText}>GO</Text>
               </View>
             </View>
 
@@ -231,81 +263,20 @@ export default function Dashboard() {
             </Text>
           </View>
 
-          {/* TODAY'S TASKS - ALWAYS VISIBLE */}
-          <View style={styles.mainCard}>
-            <View style={styles.mainCardHeader}>
-              <View style={styles.mainCardIcon}>
-                <ListTodo size={21} color={COLORS.red} />
-              </View>
-
-              <View style={styles.mainCardTitleContainer}>
-                <Text style={styles.mainCardTitle}>
-                  Today's Tasks
-                </Text>
-
-                <Text style={styles.mainCardSubtitle}>
-                  Your daily task timeline
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.mainCardDivider} />
-
-            <View style={styles.mainCardContent}>
-              <TodayTasksTimeline />
-            </View>
-          </View>
-
-          {/* TASK STATISTICS - ALWAYS VISIBLE */}
-          <View style={styles.mainCard}>
-            <View style={styles.mainCardHeader}>
-              <View style={styles.mainCardIcon}>
-                <ChartNoAxesCombined
-                  size={21}
-                  color={COLORS.red}
-                />
-              </View>
-
-              <View style={styles.mainCardTitleContainer}>
-                <Text style={styles.mainCardTitle}>
-                  Task Statistics
-                </Text>
-
-                <Text style={styles.mainCardSubtitle}>
-                  Track your productivity
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.mainCardDivider} />
-
-            <View style={styles.mainCardContent}>
-              <TaskStatsBar
-                total={24}
-                priority={6}
-                finished={12}
-                pending={8}
-                failed={2}
-              />
-            </View>
-          </View>
-
-          {/* MORE DASHBOARD SECTIONS */}
+          {/* SECTION HEADER */}
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle}>
-                More Insights
+                Explore Dashboard
               </Text>
 
               <Text style={styles.sectionSubtitle}>
-                Explore your productivity details.
+                Everything you need, in one place.
               </Text>
             </View>
 
             <View style={styles.sectionCount}>
-              <Text style={styles.sectionCountText}>
-                03
-              </Text>
+              <Text style={styles.sectionCountText}>05</Text>
             </View>
           </View>
 
@@ -321,56 +292,63 @@ export default function Dashboard() {
                 <View
                   key={section.id}
                   style={[
-                    styles.dropdownCard,
-                    isExpanded && styles.dropdownCardActive,
+                    styles.sectionCard,
+                    isExpanded && styles.expandedSectionCard,
                   ]}
                 >
                   <Pressable
                     onPress={() => toggleSection(section.id)}
-                    style={styles.dropdownHeader}
+                    style={styles.sectionPressable}
                   >
-                    <View style={styles.dropdownLeft}>
-                      <View style={styles.dropdownIcon}>
+                    <View style={styles.sectionLeft}>
+                      <View
+                        style={[
+                          styles.sectionIcon,
+                          isExpanded && styles.activeSectionIcon,
+                        ]}
+                      >
                         <Icon
                           size={21}
-                          color={COLORS.red}
+                          color={
+                            isExpanded
+                              ? COLORS.red
+                              : COLORS.white
+                          }
                         />
                       </View>
 
-                      <View style={styles.dropdownText}>
-                        <Text style={styles.dropdownTitle}>
+                      <View style={styles.sectionTextContainer}>
+                        <Text style={styles.sectionItemTitle}>
                           {section.title}
                         </Text>
 
-                        <Text style={styles.dropdownSubtitle}>
+                        <Text style={styles.sectionItemSubtitle}>
                           {section.subtitle}
                         </Text>
                       </View>
                     </View>
 
-                    <View style={styles.dropdownRight}>
-                      <Text style={styles.dropdownNumber}>
+                    <View style={styles.sectionRight}>
+                      <Text style={styles.sectionNumber}>
                         {section.number}
                       </Text>
 
-                      <View style={styles.dropdownArrow}>
-                        {isExpanded ? (
-                          <ChevronUp
-                            size={19}
-                            color={COLORS.red}
-                          />
-                        ) : (
-                          <ChevronDown
-                            size={19}
-                            color={COLORS.white}
-                          />
-                        )}
-                      </View>
+                      {isExpanded ? (
+                        <ChevronUp
+                          size={20}
+                          color={COLORS.red}
+                        />
+                      ) : (
+                        <ChevronDown
+                          size={20}
+                          color={COLORS.muted}
+                        />
+                      )}
                     </View>
                   </Pressable>
 
                   {isExpanded && (
-                    <View style={styles.dropdownContent}>
+                    <View style={styles.expandedContent}>
                       {renderSectionContent(section.id)}
                     </View>
                   )}
@@ -384,12 +362,22 @@ export default function Dashboard() {
             <Text style={styles.bottomMessageText}>
               Designed to keep you focused.
             </Text>
-
             <Text style={styles.bottomBrand}>
               KRY-TASK
             </Text>
           </View>
         </ScrollView>
+
+        {/* FLOATING ADD TASK BUTTON */}
+        {/* <Pressable
+          style={styles.floatingButton}
+          onPress={() => router.push("/add-task" as any)}
+        >
+          <Plus size={24} color={COLORS.white} />
+          <Text style={styles.floatingButtonText}>
+            Add Task
+          </Text>
+        </Pressable> */}
       </View>
     </ImageBackground>
   );
@@ -403,13 +391,13 @@ const styles = StyleSheet.create({
 
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(8, 8, 10, 0.64)",
+    backgroundColor: "rgba(8, 8, 10, 0.84)",
   },
 
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 58,
-    paddingBottom: 40,
+    paddingBottom: 115,
   },
 
   // HEADER
@@ -452,14 +440,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  // DAILY OVERVIEW
+  // PROGRESS CARD
   progressCard: {
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.cardBorder,
     borderRadius: 22,
     padding: 19,
-    marginBottom: 16,
+    marginBottom: 31,
   },
 
   progressTop: {
@@ -565,66 +553,11 @@ const styles = StyleSheet.create({
     marginTop: 9,
   },
 
-  // ALWAYS VISIBLE CARDS
-  mainCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: COLORS.cardBorder,
-    padding: 17,
-    marginBottom: 16,
-  },
-
-  mainCardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 13,
-    marginBottom: 16,
-  },
-
-  mainCardIcon: {
-    width: 45,
-    height: 45,
-    borderRadius: 14,
-    backgroundColor: "rgba(240,68,82,0.13)",
-    borderWidth: 1,
-    borderColor: "rgba(240,68,82,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  mainCardTitleContainer: {
-    flex: 1,
-  },
-
-  mainCardTitle: {
-    color: COLORS.white,
-    fontSize: 15,
-    fontWeight: "800",
-  },
-
-  mainCardSubtitle: {
-    color: COLORS.muted,
-    fontSize: 11,
-    marginTop: 5,
-  },
-
-  mainCardDivider: {
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    marginBottom: 15,
-  },
-
-  mainCardContent: {
-    width: "100%",
-  },
-
-  // MORE INSIGHTS HEADER
+  // SECTION HEADER
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 12,
     marginBottom: 16,
   },
 
@@ -657,90 +590,87 @@ const styles = StyleSheet.create({
 
   // DROPDOWN CARDS
   sectionsContainer: {
-    gap: 14,
+    gap: 12,
   },
 
-  dropdownCard: {
-    backgroundColor: COLORS.card,
-    borderRadius: 20,
+  sectionCard: {
+    backgroundColor: "rgba(25,25,28,0.93)",
+    borderRadius: 17,
     borderWidth: 1,
     borderColor: COLORS.cardBorder,
     overflow: "hidden",
   },
 
-  dropdownCardActive: {
-    borderColor: "rgba(240,68,82,0.45)",
+  expandedSectionCard: {
+    borderColor: "rgba(240,68,82,0.42)",
   },
 
-  dropdownHeader: {
-    minHeight: 83,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+  sectionPressable: {
+    minHeight: 79,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
 
-  dropdownLeft: {
+  sectionLeft: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
   },
 
-  dropdownIcon: {
-    width: 45,
-    height: 45,
+  sectionIcon: {
+    width: 43,
+    height: 43,
     borderRadius: 14,
-    backgroundColor: "rgba(240,68,82,0.13)",
-    borderWidth: 1,
-    borderColor: "rgba(240,68,82,0.15)",
+    backgroundColor: "rgba(255,255,255,0.07)",
     alignItems: "center",
     justifyContent: "center",
   },
 
-  dropdownText: {
-    flex: 1,
-    marginLeft: 13,
+  activeSectionIcon: {
+    backgroundColor: "rgba(240,68,82,0.13)",
   },
 
-  dropdownTitle: {
+  sectionTextContainer: {
+    marginLeft: 12,
+    flex: 1,
+  },
+
+  sectionItemTitle: {
     color: COLORS.white,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 
-  dropdownSubtitle: {
+  sectionItemSubtitle: {
     color: COLORS.muted,
     fontSize: 11,
     marginTop: 5,
   },
 
-  dropdownRight: {
+  sectionRight: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     marginLeft: 8,
   },
 
-  dropdownNumber: {
+  sectionNumber: {
     color: COLORS.darkMuted,
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 
-  dropdownArrow: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  dropdownContent: {
+  expandedContent: {
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.08)",
-    padding: 14,
+    padding: 13,
+  },
+
+  componentContainer: {
+    width: "100%",
   },
 
   // AI INSIGHTS
@@ -816,7 +746,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 
-  // BOTTOM MESSAGE
+  // BOTTOM
   bottomMessage: {
     alignItems: "center",
     marginTop: 30,
@@ -833,5 +763,34 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     letterSpacing: 3,
     marginTop: 7,
+  },
+
+  // FLOATING BUTTON
+  floatingButton: {
+    position: "absolute",
+    bottom: 24,
+    right: 20,
+    height: 53,
+    paddingHorizontal: 19,
+    borderRadius: 17,
+    backgroundColor: COLORS.red,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    elevation: 8,
+    shadowColor: COLORS.red,
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+  },
+
+  floatingButtonText: {
+    color: COLORS.white,
+    fontSize: 13,
+    fontWeight: "800",
   },
 });
