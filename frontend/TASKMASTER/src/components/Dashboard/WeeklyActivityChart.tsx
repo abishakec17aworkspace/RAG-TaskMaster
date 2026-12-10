@@ -9,6 +9,9 @@ import {
 
 import { LineChart } from "react-native-gifted-charts";
 
+const RED = "#F04452";
+const WHITE = "#FFFFFF";
+
 const weeklyData = [
   { value: 3, label: "Mon" },
   { value: 5, label: "Tue" },
@@ -32,41 +35,50 @@ const pendingData = [
 export default function WeeklyActivityChart() {
   const { width } = useWindowDimensions();
 
-  // Screen width minus dashboard padding and card padding
   const chartWidth = width - 30 - 28 - 25;
-
-  // Equal spacing for all seven days
   const spacing = (chartWidth - 30) / 6;
 
   return (
     <View style={styles.card}>
 
-      {/* Heading */}
+      {/* HEADING */}
+
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Weekly Activity</Text>
+          <Text style={styles.title}>
+            Weekly Activity
+          </Text>
+
           <Text style={styles.subtitle}>
             Your weekly task progression
           </Text>
         </View>
 
-        <Text style={styles.weekLabel}>This Week</Text>
+        <Text style={styles.weekLabel}>
+          This Week
+        </Text>
       </View>
 
-      {/* Legend */}
+      {/* LEGEND */}
+
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={styles.completedDot} />
-          <Text style={styles.legendText}>Completed</Text>
+          <Text style={styles.legendText}>
+            Completed
+          </Text>
         </View>
 
         <View style={styles.legendItem}>
           <View style={styles.pendingDot} />
-          <Text style={styles.legendText}>Pending</Text>
+          <Text style={styles.legendText}>
+            Pending
+          </Text>
         </View>
       </View>
 
-      {/* Full Width Graph */}
+      {/* CHART */}
+
       <View style={styles.chartContainer}>
         <LineChart
           data={weeklyData}
@@ -83,29 +95,29 @@ export default function WeeklyActivityChart() {
           initialSpacing={15}
           endSpacing={15}
 
-          color1="#A98AFF"
-          color2="#F0A6C8"
+          color1={WHITE}
+          color2={RED}
 
           thickness={2.5}
           thickness2={2.5}
 
-          dataPointsColor1="#A98AFF"
-          dataPointsColor2="#F0A6C8"
+          dataPointsColor1={WHITE}
+          dataPointsColor2={RED}
           dataPointsRadius={3}
 
           yAxisTextStyle={{
-            color: "#AFA6BC",
+            color: "#A1A1AA",
             fontSize: 9,
           }}
 
           xAxisLabelTextStyle={{
-            color: "#AAA0B8",
+            color: "#BDBDBD",
             fontSize: 10,
           }}
 
-          xAxisColor="rgba(255,255,255,0.2)"
+          xAxisColor="#454545"
           yAxisColor="transparent"
-          rulesColor="rgba(255,255,255,0.13)"
+          rulesColor="#333333"
 
           yAxisLabelWidth={10}
           rulesType="solid"
@@ -120,14 +132,23 @@ export default function WeeklyActivityChart() {
   );
 }
 
+// --------------------------------------------------
+// STYLES
+// --------------------------------------------------
+
 const styles = StyleSheet.create({
+
   card: {
     width: "100%",
     padding: 14,
     borderRadius: 18,
-    backgroundColor: "rgba(32, 32, 36, 0.30)",
+    backgroundColor: "#171719",
+    borderWidth: 1,
+    borderColor: "#353539",
     overflow: "hidden",
   },
+
+  // HEADER
 
   header: {
     flexDirection: "row",
@@ -138,23 +159,27 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: WHITE,
   },
 
   subtitle: {
     fontSize: 10,
-    color: "#C9C1D5",
+    color: "#999999",
     marginTop: 4,
   },
 
   weekLabel: {
     fontSize: 10,
-    color: "#C4ACFF",
-    backgroundColor: "rgba(169,138,255,0.15)",
+    color: "#FF7A83",
+    backgroundColor: "#321C1F",
     paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#633037",
   },
+
+  // LEGEND
 
   legend: {
     flexDirection: "row",
@@ -173,24 +198,27 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: "#A98AFF",
+    backgroundColor: WHITE,
   },
 
   pendingDot: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: "#F0A6C8",
+    backgroundColor: RED,
   },
 
   legendText: {
     fontSize: 10,
-    color: "#D0C9DC",
+    color: "#D0D0D0",
   },
+
+  // CHART
 
   chartContainer: {
     width: "100%",
     alignItems: "center",
     marginTop: 2,
   },
+
 });

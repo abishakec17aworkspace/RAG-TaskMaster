@@ -90,7 +90,7 @@ export default function AIGenerationScreen() {
         </View>
 
         <View style={styles.aiBadge}>
-          <Sparkles size={12} color="#C4B5FD" />
+          <Sparkles size={12} color="#F04452" />
           <Text style={styles.aiBadgeText}>AI POWERED</Text>
         </View>
       </View>
@@ -121,7 +121,7 @@ export default function AIGenerationScreen() {
             >
               {isAI && (
                 <View style={styles.messageAvatar}>
-                  <Bot size={15} color="#C4B5FD" />
+                  <Bot size={15} color="#F04452" />
                 </View>
               )}
 
@@ -184,7 +184,7 @@ export default function AIGenerationScreen() {
             value={message}
             onChangeText={setMessage}
             placeholder="Ask Kry AI anything..."
-            placeholderTextColor="#81758F"
+            placeholderTextColor="#77777F"
             style={styles.textInput}
             multiline
             maxLength={1000}
@@ -202,19 +202,34 @@ export default function AIGenerationScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.inputHint}>
-          <MessageCircle size={10} color="#81758F" />{" "}
-          Your AI productivity assistant
-        </Text>
+        <View style={styles.inputHintRow}>
+          <MessageCircle size={11} color="#77777F" />
+          <Text style={styles.inputHint}>
+            Your AI productivity assistant
+          </Text>
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
 }
 
+const COLORS = {
+  background: "#0B0B0D",
+  surface: "#171719",
+  surfaceLight: "#202023",
+  border: "#2B2B30",
+  red: "#F04452",
+  redDark: "#D93645",
+  white: "#FFFFFF",
+  text: "#EAEAEA",
+  muted: "#929299",
+  green: "#4ADE80",
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#100D18",
+    backgroundColor: COLORS.background,
   },
 
   // Header
@@ -225,7 +240,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: 1,
-    borderBottomColor: "#30263D",
+    borderBottomColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
   headerLeft: {
     flexDirection: "row",
@@ -236,7 +252,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 13,
-    backgroundColor: "#7654D6",
+    backgroundColor: COLORS.red,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -247,12 +263,12 @@ const styles = StyleSheet.create({
     width: 11,
     height: 11,
     borderRadius: 6,
-    backgroundColor: "#4ADE80",
+    backgroundColor: COLORS.green,
     borderWidth: 2,
-    borderColor: "#100D18",
+    borderColor: COLORS.background,
   },
   heading: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 15,
     fontWeight: "800",
   },
@@ -266,25 +282,28 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#4ADE80",
+    backgroundColor: COLORS.green,
   },
   statusText: {
-    color: "#958BA4",
+    color: COLORS.muted,
     fontSize: 9,
   },
   aiBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "#7654D625",
+    backgroundColor: "#F0445218",
+    borderWidth: 1,
+    borderColor: "#F0445235",
     paddingHorizontal: 9,
     paddingVertical: 7,
     borderRadius: 8,
   },
   aiBadgeText: {
-    color: "#C4B5FD",
+    color: COLORS.red,
     fontSize: 8,
     fontWeight: "800",
+    letterSpacing: 0.5,
   },
 
   // Chat
@@ -306,10 +325,10 @@ const styles = StyleSheet.create({
   dividerLine: {
     width: 48,
     height: 1,
-    backgroundColor: "#382C4C",
+    backgroundColor: COLORS.border,
   },
   dateText: {
-    color: "#81758F",
+    color: COLORS.muted,
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 1.2,
@@ -327,7 +346,9 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: "#7654D630",
+    backgroundColor: COLORS.surfaceLight,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -335,7 +356,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: "#49375F",
+    backgroundColor: "#303034",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -346,22 +367,22 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   aiBubble: {
-    backgroundColor: "#261E35",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#382C4C",
+    borderColor: COLORS.border,
     borderBottomLeftRadius: 4,
   },
   userBubble: {
-    backgroundColor: "#7654D6",
+    backgroundColor: COLORS.red,
     borderBottomRightRadius: 4,
   },
   messageText: {
-    color: "#E7DFF3",
+    color: COLORS.text,
     fontSize: 12,
     lineHeight: 19,
   },
   userMessageText: {
-    color: "#FFFFFF",
+    color: COLORS.white,
   },
 
   // Quick Prompts
@@ -370,7 +391,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   quickPromptHeading: {
-    color: "#81758F",
+    color: COLORS.muted,
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 1,
@@ -383,14 +404,14 @@ const styles = StyleSheet.create({
   },
   quickPrompt: {
     borderWidth: 1,
-    borderColor: "#49375F",
-    backgroundColor: "#211A30",
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
     paddingHorizontal: 11,
     paddingVertical: 9,
     borderRadius: 9,
   },
   quickPromptText: {
-    color: "#C4B5FD",
+    color: "#E5E5E5",
     fontSize: 10,
     fontWeight: "600",
   },
@@ -401,14 +422,14 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: Platform.OS === "ios" ? 18 : 70,
     borderTopWidth: 1,
-    borderTopColor: "#30263D",
-    backgroundColor: "#181321",
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
   inputBox: {
     minHeight: 50,
-    backgroundColor: "#211A30",
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#49375F",
+    borderColor: COLORS.border,
     borderRadius: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -416,7 +437,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 12,
     maxHeight: 90,
     paddingVertical: 11,
@@ -425,18 +446,23 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: "#7654D6",
+    backgroundColor: COLORS.red,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 8,
   },
   disabledSendButton: {
-    backgroundColor: "#49375F",
+    backgroundColor: "#493034",
+  },
+  inputHintRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    marginTop: 9,
   },
   inputHint: {
-    color: "#81758F",
+    color: COLORS.muted,
     fontSize: 9,
-    marginTop: 9,
-    textAlign: "center",
   },
 });

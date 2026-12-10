@@ -21,6 +21,25 @@ import {
 import Svg, { Circle as SvgCircle } from "react-native-svg";
 
 // --------------------------------------------------
+// THEME
+// --------------------------------------------------
+
+const COLORS = {
+  background: "#101010",
+  surface: "#191919",
+  surfaceLight: "#222222",
+  border: "#303030",
+  red: "#F04452",
+  redDark: "#D93645",
+  redSoft: "#351C20",
+  white: "#FFFFFF",
+  text: "#E8E8E8",
+  muted: "#A1A1AA",
+  subtle: "#737373",
+  green: "#4ADE80",
+};
+
+// --------------------------------------------------
 // TYPES
 // --------------------------------------------------
 
@@ -207,7 +226,7 @@ function CompletionCircle({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#393047"
+          stroke={COLORS.border}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -253,7 +272,7 @@ export default function TasksScreen() {
     ).sort((a, b) => a.localeCompare(b));
   }, [tasks]);
 
-  const [selectedDate, setSelectedDate] = useState("2026-12-10");
+  const [selectedDate, setSelectedDate] = useState(getLocalDate());
 
   const activeDate = availableDates.includes(selectedDate)
     ? selectedDate
@@ -307,13 +326,13 @@ export default function TasksScreen() {
   const getPriorityColor = (priority: Task["priority"]) => {
     switch (priority) {
       case "Urgent":
-        return "#FB7185";
+        return "#FF5964";
       case "High":
-        return "#FB923C";
+        return COLORS.red;
       case "Medium":
-        return "#A78BFA";
+        return "#E5A0A5";
       default:
-        return "#38BDF8";
+        return COLORS.muted;
     }
   };
 
@@ -393,7 +412,7 @@ export default function TasksScreen() {
   );
 
   // --------------------------------------------------
-  // MINIMAL TIMELINE
+  // TIMELINE
   // --------------------------------------------------
 
   const renderTask = (task: Task, index: number) => {
@@ -413,7 +432,7 @@ export default function TasksScreen() {
           </Text>
         </View>
 
-        {/* TIMELINE LINE AND DOT */}
+        {/* TIMELINE */}
         <View style={styles.timelineTrack}>
           <View
             style={[
@@ -422,7 +441,7 @@ export default function TasksScreen() {
             ]}
           >
             {task.completed && (
-              <Check size={10} color="#FFFFFF" />
+              <Check size={9} color="#FFFFFF" />
             )}
           </View>
 
@@ -431,13 +450,14 @@ export default function TasksScreen() {
           )}
         </View>
 
-        {/* TASK INFORMATION - NO CARD */}
+        {/* TASK INFORMATION */}
         <View style={styles.taskContent}>
-          {/* CATEGORY AND COMPLETION */}
           <View style={styles.taskTopRow}>
-            <Text style={styles.categoryText}>
-              {task.category.toUpperCase()}
-            </Text>
+            <View style={styles.categoryBadge}>
+              <Text style={styles.categoryText}>
+                {task.category.toUpperCase()}
+              </Text>
+            </View>
 
             <Pressable
               onPress={() => toggleTask(task.id)}
@@ -445,14 +465,13 @@ export default function TasksScreen() {
               style={styles.completionButton}
             >
               {task.completed ? (
-                <CheckCircle2 size={17} color="#4ADE80" />
+                <CheckCircle2 size={19} color={COLORS.red} />
               ) : (
-                <Circle size={17} color="#746987" />
+                <Circle size={19} color={COLORS.subtle} />
               )}
             </Pressable>
           </View>
 
-          {/* TITLE */}
           <Text
             style={[
               styles.taskTitle,
@@ -462,23 +481,22 @@ export default function TasksScreen() {
             {task.title}
           </Text>
 
-          {/* DESCRIPTION */}
           <Text style={styles.description}>
             {task.description}
           </Text>
 
-          {/* PRIORITY AND DURATION */}
           <View style={styles.taskBottomRow}>
             <View style={styles.priorityRow}>
-              <Flag size={11} color={color} />
+              <Flag size={12} color={color} />
 
               <Text style={[styles.priorityText, { color }]}>
-                {task.priority}
+                {task.priority} Priority
               </Text>
             </View>
 
             <View style={styles.durationRow}>
-              <Clock3 size={11} color="#81758F" />
+              <Clock3 size={11} color={COLORS.subtle} />
+
               <Text style={styles.durationText}>
                 {task.startTime} - {task.endTime}
               </Text>
@@ -506,8 +524,12 @@ export default function TasksScreen() {
         {/* HEADER */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>YOUR PRODUCTIVITY</Text>
+            <Text style={styles.eyebrow}>
+              YOUR PRODUCTIVITY
+            </Text>
+
             <Text style={styles.heading}>My Tasks</Text>
+
             <Text style={styles.headerSubtitle}>
               Your upcoming scheduled activities.
             </Text>
@@ -517,7 +539,7 @@ export default function TasksScreen() {
             style={styles.addButton}
             onPress={handleAddTask}
           >
-            <Plus size={19} color="#FFFFFF" />
+            <Plus size={20} color="#FFFFFF" />
           </Pressable>
         </View>
 
@@ -525,7 +547,8 @@ export default function TasksScreen() {
         <View style={styles.dateSection}>
           <View style={styles.sectionHeading}>
             <View style={styles.sectionTitleRow}>
-              <CalendarDays size={15} color="#A78BFA" />
+              <CalendarDays size={16} color={COLORS.red} />
+
               <Text style={styles.sectionTitle}>
                 Scheduled Dates
               </Text>
@@ -549,7 +572,7 @@ export default function TasksScreen() {
         {activeDate ? (
           <>
             <View style={styles.selectedDateHeader}>
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.selectedDateCaption}>
                   YOUR SCHEDULE FOR
                 </Text>
@@ -560,7 +583,7 @@ export default function TasksScreen() {
               </View>
 
               <View style={styles.taskCountBadge}>
-                <ListTodo size={13} color="#B9A1FF" />
+                <ListTodo size={14} color={COLORS.red} />
 
                 <Text style={styles.taskCountText}>
                   {dailyTasks.length} Tasks
@@ -568,9 +591,8 @@ export default function TasksScreen() {
               </View>
             </View>
 
-            {/* COMPACT TASK STATS */}
+            {/* STATISTICS */}
             <View style={styles.miniStatsContainer}>
-              {/* TOTAL TASKS */}
               <View style={styles.miniStatCard}>
                 <View style={styles.miniStatInfo}>
                   <Text style={styles.miniStatLabel}>
@@ -589,11 +611,10 @@ export default function TasksScreen() {
                 <CompletionCircle
                   completed={completedCount}
                   total={dailyTasks.length}
-                  color="#A78BFA"
+                  color={COLORS.red}
                 />
               </View>
 
-              {/* PRIORITY TASKS */}
               <View style={styles.miniStatCard}>
                 <View style={styles.miniStatInfo}>
                   <Text style={styles.miniStatLabel}>
@@ -612,7 +633,7 @@ export default function TasksScreen() {
                 <CompletionCircle
                   completed={completedPriorityCount}
                   total={priorityTasks.length}
-                  color="#FB7185"
+                  color="#FFFFFF"
                 />
               </View>
             </View>
@@ -629,17 +650,44 @@ export default function TasksScreen() {
                 </Text>
               </View>
 
-              <Clock3 size={18} color="#A78BFA" />
+              <View style={styles.timelineIcon}>
+                <Clock3 size={17} color={COLORS.red} />
+              </View>
             </View>
 
             {/* TIMELINE */}
-            <View style={styles.timelineContainer}>
-              {dailyTasks.map(renderTask)}
-            </View>
+            {dailyTasks.length > 0 ? (
+              <View style={styles.timelineContainer}>
+                {dailyTasks.map(renderTask)}
+              </View>
+            ) : (
+              <View style={styles.emptyCard}>
+                <ListTodo size={32} color={COLORS.red} />
+
+                <Text style={styles.emptyTitle}>
+                  No Tasks Scheduled
+                </Text>
+
+                <Text style={styles.emptyDescription}>
+                  Create a task to organize your day.
+                </Text>
+
+                <Pressable
+                  style={styles.emptyButton}
+                  onPress={handleAddTask}
+                >
+                  <Plus size={15} color="#FFFFFF" />
+
+                  <Text style={styles.emptyButtonText}>
+                    Create Task
+                  </Text>
+                </Pressable>
+              </View>
+            )}
           </>
         ) : (
           <View style={styles.emptyCard}>
-            <CalendarDays size={34} color="#A78BFA" />
+            <CalendarDays size={34} color={COLORS.red} />
 
             <Text style={styles.emptyTitle}>
               No Tasks Scheduled
@@ -654,6 +702,7 @@ export default function TasksScreen() {
               onPress={handleAddTask}
             >
               <Plus size={15} color="#FFFFFF" />
+
               <Text style={styles.emptyButtonText}>
                 Create Task
               </Text>
@@ -674,201 +723,233 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#100D18",
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 22,
-    paddingBottom: 25,
+    backgroundColor: COLORS.background,
   },
 
-  // Header
+  scrollContent: {
+    paddingHorizontal: 18,
+    paddingTop: 22,
+    paddingBottom: 30,
+  },
+
+  // HEADER
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 23,
+    marginBottom: 27,
   },
+
   eyebrow: {
-    color: "#A78BFA",
+    color: COLORS.red,
     fontSize: 9,
     fontWeight: "800",
-    letterSpacing: 2,
-    marginBottom: 5,
+    letterSpacing: 1.8,
+    marginBottom: 6,
   },
+
   heading: {
-    color: "#FFFFFF",
-    fontSize: 25,
-    fontWeight: "800",
+    color: COLORS.white,
+    fontSize: 26,
+    fontWeight: "900",
+    letterSpacing: -0.5,
   },
+
   headerSubtitle: {
-    color: "#958BA4",
-    fontSize: 10,
-    marginTop: 5,
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 6,
   },
+
   addButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: "#7654D6",
+    width: 45,
+    height: 45,
+    borderRadius: 14,
+    backgroundColor: COLORS.red,
     justifyContent: "center",
     alignItems: "center",
   },
 
-  // Date Selector
+  // DATE SELECTOR
   dateSection: {
-    marginBottom: 25,
+    marginBottom: 29,
   },
+
   sectionHeading: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 13,
+    marginBottom: 14,
   },
+
   sectionTitleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: 8,
   },
+
   sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "700",
+    color: COLORS.white,
+    fontSize: 13,
+    fontWeight: "800",
   },
+
   sectionHint: {
-    color: "#9387A6",
+    color: COLORS.subtle,
     fontSize: 9,
   },
+
   dateList: {
-    gap: 9,
+    gap: 10,
     paddingRight: 5,
   },
+
   dateItem: {
-    width: 75,
+    width: 76,
     minHeight: 105,
-    borderRadius: 13,
-    backgroundColor: "#211A30",
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#382C4C",
+    borderColor: COLORS.border,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 10,
+    paddingVertical: 11,
   },
+
   activeDateItem: {
-    backgroundColor: "#7654D6",
-    borderColor: "#A78BFA",
+    backgroundColor: COLORS.redSoft,
+    borderColor: COLORS.red,
+    borderWidth: 1.3,
   },
+
   dateWeekday: {
-    color: "#A99DBA",
+    color: COLORS.muted,
     fontSize: 9,
-    fontWeight: "600",
+    fontWeight: "700",
   },
+
   dateDay: {
-    color: "#FFFFFF",
-    fontSize: 23,
-    fontWeight: "800",
+    color: COLORS.white,
+    fontSize: 24,
+    fontWeight: "900",
     marginVertical: 3,
   },
+
   dateMonth: {
-    color: "#A99DBA",
+    color: COLORS.muted,
     fontSize: 10,
     fontWeight: "600",
   },
+
   activeDateText: {
-    color: "#FFFFFF",
+    color: COLORS.white,
   },
+
   dateTaskCount: {
-    backgroundColor: "#7654D630",
-    paddingHorizontal: 7,
+    backgroundColor: COLORS.surfaceLight,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
     marginTop: 7,
   },
+
   activeDateTaskCount: {
-    backgroundColor: "#FFFFFF30",
+    backgroundColor: COLORS.red,
   },
+
   dateTaskCountText: {
-    color: "#C4B5FD",
+    color: COLORS.muted,
     fontSize: 8,
     fontWeight: "700",
   },
+
   activeDateCountText: {
-    color: "#FFFFFF",
+    color: COLORS.white,
   },
 
-  // Selected Date
+  // SELECTED DATE
   selectedDateHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 16,
   },
+
   selectedDateCaption: {
-    color: "#A78BFA",
+    color: COLORS.red,
     fontSize: 8,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-    marginBottom: 5,
+    fontWeight: "800",
+    letterSpacing: 1.3,
+    marginBottom: 6,
   },
+
   selectedDateTitle: {
-    color: "#FFFFFF",
-    fontSize: 15,
+    color: COLORS.white,
+    fontSize: 14,
     fontWeight: "800",
   },
+
   taskCountBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    backgroundColor: "#7654D625",
-    paddingHorizontal: 9,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-  taskCountText: {
-    color: "#C4B5FD",
-    fontSize: 9,
-    fontWeight: "700",
+    gap: 6,
+    backgroundColor: COLORS.redSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 9,
   },
 
-  // Compact Task Statistics
+  taskCountText: {
+    color: "#FF8991",
+    fontSize: 9,
+    fontWeight: "800",
+  },
+
+  // STATISTICS
   miniStatsContainer: {
     flexDirection: "row",
-    gap: 10,
-    marginBottom: 23,
+    gap: 11,
+    marginBottom: 28,
   },
+
   miniStatCard: {
     flex: 1,
-    minHeight: 88,
-    backgroundColor: "#211A30",
+    minHeight: 98,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#382C4C",
-    borderRadius: 13,
+    borderColor: COLORS.border,
+    borderRadius: 15,
     paddingHorizontal: 11,
-    paddingVertical: 10,
+    paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
+
   miniStatInfo: {
     flex: 1,
   },
+
   miniStatLabel: {
-    color: "#A99DBA",
+    color: COLORS.muted,
     fontSize: 8,
     fontWeight: "800",
-    letterSpacing: 0.6,
+    letterSpacing: 0.5,
   },
+
   miniStatNumber: {
-    color: "#FFFFFF",
-    fontSize: 21,
-    fontWeight: "800",
-    marginTop: 4,
+    color: COLORS.white,
+    fontSize: 23,
+    fontWeight: "900",
+    marginTop: 5,
   },
+
   miniStatSubtext: {
-    color: "#958BA4",
+    color: COLORS.subtle,
     fontSize: 8,
-    marginTop: 2,
+    marginTop: 3,
   },
+
   circleCenter: {
     position: "absolute",
     top: 0,
@@ -878,114 +959,148 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   circlePercentage: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "900",
   },
 
-  // Timeline Heading
+  // TIMELINE
   timelineHeading: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 22,
+    marginBottom: 25,
   },
+
   timelineTitle: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "800",
+    color: COLORS.white,
+    fontSize: 17,
+    fontWeight: "900",
   },
+
   timelineSubtitle: {
-    color: "#958BA4",
+    color: COLORS.muted,
     fontSize: 10,
     marginTop: 5,
   },
+
+  timelineIcon: {
+    width: 37,
+    height: 37,
+    borderRadius: 12,
+    backgroundColor: COLORS.redSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   timelineContainer: {
     paddingTop: 2,
   },
 
-  // Timeline Layout
   timelineRow: {
     flexDirection: "row",
-    minHeight: 130,
+    minHeight: 135,
   },
+
   timeColumn: {
-    width: 67,
-    paddingTop: 1,
+    width: 69,
+    paddingTop: 2,
   },
+
   startTime: {
-    color: "#D6C9F5",
+    color: COLORS.white,
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "800",
   },
+
   endTime: {
-    color: "#81758F",
+    color: COLORS.subtle,
     fontSize: 9,
     marginTop: 5,
   },
+
   timelineTrack: {
     width: 23,
     alignItems: "center",
   },
+
   timelineDot: {
     width: 13,
     height: 13,
     borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: "#A78BFA",
-    backgroundColor: "#100D18",
+    borderWidth: 2,
+    borderColor: COLORS.red,
+    backgroundColor: COLORS.background,
     justifyContent: "center",
     alignItems: "center",
     zIndex: 2,
   },
+
   completedDot: {
-    backgroundColor: "#16A34A",
-    borderColor: "#4ADE80",
+    backgroundColor: COLORS.red,
+    borderColor: COLORS.red,
   },
+
   timelineLine: {
     position: "absolute",
     top: 13,
     bottom: 0,
     width: 1.5,
-    backgroundColor: "#49375F",
+    backgroundColor: "#493030",
   },
 
-  // Task Content - No Box
+  // TASK CONTENT
   taskContent: {
     flex: 1,
     marginLeft: 9,
-    paddingBottom: 17,
+    paddingBottom: 18,
   },
+
   taskTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 9,
   },
+
+  categoryBadge: {
+    backgroundColor: COLORS.redSoft,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 5,
+  },
+
   categoryText: {
-    color: "#A78BFA",
+    color: "#FF8991",
     fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1,
+    fontWeight: "900",
+    letterSpacing: 0.8,
   },
+
   completionButton: {
-    padding: 2,
+    padding: 3,
   },
+
   taskTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 6,
   },
+
   completedTitle: {
-    color: "#AAB8AC",
+    color: "#929292",
+    textDecorationLine: "line-through",
   },
+
   description: {
-    color: "#A49BAF",
+    color: COLORS.muted,
     fontSize: 10,
     lineHeight: 16,
     marginBottom: 11,
   },
+
   taskBottomRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -993,70 +1108,80 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
   },
+
   priorityRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
+
   priorityText: {
     fontSize: 9,
-    fontWeight: "700",
+    fontWeight: "800",
   },
+
   durationRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
+
   durationText: {
-    color: "#81758F",
+    color: COLORS.subtle,
     fontSize: 8,
   },
+
   taskSeparator: {
     height: 1,
-    backgroundColor: "#30263D",
-    marginTop: 17,
+    backgroundColor: COLORS.border,
+    marginTop: 18,
   },
 
-  // Empty State
+  // EMPTY STATE
   emptyHint: {
-    color: "#958BA4",
+    color: COLORS.muted,
     fontSize: 11,
     paddingVertical: 15,
   },
+
   emptyCard: {
-    backgroundColor: "#211A30",
-    borderRadius: 15,
+    backgroundColor: COLORS.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#382C4C",
-    padding: 25,
+    borderColor: COLORS.border,
+    padding: 26,
     alignItems: "center",
   },
+
   emptyTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 15,
-    fontWeight: "700",
-    marginTop: 13,
+    fontWeight: "800",
+    marginTop: 14,
   },
+
   emptyDescription: {
-    color: "#A49BAF",
+    color: COLORS.muted,
     fontSize: 11,
     textAlign: "center",
     lineHeight: 17,
     marginTop: 8,
-    marginBottom: 18,
+    marginBottom: 19,
   },
+
   emptyButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    backgroundColor: "#7654D6",
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    borderRadius: 9,
+    gap: 7,
+    backgroundColor: COLORS.red,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 10,
   },
+
   emptyButtonText: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "800",
   },
 });

@@ -17,11 +17,14 @@ import {
   Clock3,
   ListTodo,
   Plus,
+  Eye,
 } from "lucide-react-native";
 
 // --------------------------------------------------
 // CONSTANTS
 // --------------------------------------------------
+
+const RED = "#F04452";
 
 const MONTHS = [
   "January", "February", "March", "April",
@@ -118,7 +121,6 @@ export default function CalendarSection() {
   const [selectedDate, setSelectedDate] = useState(todayString);
 
   const calendarDays = getCalendarDays(visibleYear, visibleMonth);
-
   const selectedStats = calendarData[selectedDate] || EMPTY_STATS;
 
   const completion = selectedStats.total > 0
@@ -161,7 +163,7 @@ export default function CalendarSection() {
   };
 
   // ------------------------------------------------
-  // ADD TASK
+  // NAVIGATION
   // ------------------------------------------------
 
   const handleAddTask = () => {
@@ -171,6 +173,10 @@ export default function CalendarSection() {
         date: selectedDate,
       },
     });
+  };
+
+  const handleViewTasks = () => {
+    router.push("/(tabs)/tasks" as any);
   };
 
   // ------------------------------------------------
@@ -184,7 +190,7 @@ export default function CalendarSection() {
 
       <View style={styles.sectionHeader}>
         <View style={styles.titleRow}>
-          <CalendarDays size={18} color="#B99AFF" />
+          <CalendarDays size={19} color={RED} />
           <Text style={styles.sectionTitle}>Calendar Overview</Text>
         </View>
 
@@ -210,17 +216,23 @@ export default function CalendarSection() {
 
           <View style={styles.navigation}>
             <Pressable
-              style={styles.arrow}
+              style={({ pressed }) => [
+                styles.arrow,
+                pressed && styles.pressed,
+              ]}
               onPress={() => changeMonth(-1)}
             >
-              <ChevronLeft size={18} color="#FFFFFF" />
+              <ChevronLeft size={19} color="#FFFFFF" />
             </Pressable>
 
             <Pressable
-              style={styles.arrow}
+              style={({ pressed }) => [
+                styles.arrow,
+                pressed && styles.pressed,
+              ]}
               onPress={() => changeMonth(1)}
             >
-              <ChevronRight size={18} color="#FFFFFF" />
+              <ChevronRight size={19} color="#FFFFFF" />
             </Pressable>
           </View>
         </View>
@@ -305,31 +317,31 @@ export default function CalendarSection() {
 
           <View style={styles.statsRow}>
             <StatItem
-              icon={<Flag size={12} color="#FF9C87" />}
+              icon={<Flag size={13} color="#FF6974" />}
               label="Priority"
               value={selectedStats.priority}
-              color="#FF9C87"
+              color="#FF6974"
             />
 
             <StatItem
-              icon={<CheckCircle2 size={12} color="#70D6A2" />}
+              icon={<CheckCircle2 size={13} color="#FFFFFF" />}
               label="Completed"
               value={selectedStats.completed}
-              color="#70D6A2"
+              color="#FFFFFF"
             />
 
             <StatItem
-              icon={<Clock3 size={12} color="#F0C078" />}
+              icon={<Clock3 size={13} color={RED} />}
               label="Pending"
               value={selectedStats.pending}
-              color="#F0C078"
+              color={RED}
             />
 
             <StatItem
-              icon={<ListTodo size={12} color="#B99AFF" />}
+              icon={<ListTodo size={13} color="#D4D4D8" />}
               label="Progress"
               value={`${completion}%`}
-              color="#B99AFF"
+              color="#D4D4D8"
             />
           </View>
 
@@ -350,15 +362,41 @@ export default function CalendarSection() {
             </Text>
           )}
 
-          {/* ADD TASK BUTTON */}
+          {/* ACTION BUTTONS */}
 
-          <Pressable
-            style={styles.addTaskButton}
-            onPress={handleAddTask}
-          >
-            <Plus size={16} color="#FFFFFF" />
-            <Text style={styles.addTaskText}>Add Task for This Date</Text>
-          </Pressable>
+          <View style={styles.actionButtons}>
+
+            {/* VIEW TASKS */}
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.viewTasksButton,
+                pressed && styles.viewTasksPressed,
+              ]}
+              onPress={handleViewTasks}
+            >
+              <Eye size={16} color="#FFFFFF" />
+              <Text style={styles.viewTasksText}>
+                View Tasks
+              </Text>
+            </Pressable>
+
+            {/* ADD TASK */}
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.addTaskButton,
+                pressed && styles.addTaskPressed,
+              ]}
+              onPress={handleAddTask}
+            >
+              <Plus size={16} color="#FFFFFF" />
+              <Text style={styles.addTaskText}>
+                Add Task
+              </Text>
+            </Pressable>
+
+          </View>
 
         </View>
       </View>
@@ -401,98 +439,115 @@ function StatItem({ icon, label, value, color }: StatItemProps) {
 // --------------------------------------------------
 
 const styles = StyleSheet.create({
+
   container: {
-    marginBottom: 14,
+    marginBottom: 18,
   },
+
+  // SECTION HEADER
 
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 7,
-    marginBottom: 9,
+    marginTop: 9,
+    marginBottom: 13,
     paddingHorizontal: 3,
   },
 
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 9,
   },
 
   sectionTitle: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "700",
   },
 
   subtitle: {
-    color: "#A99BBE",
-    fontSize: 10,
+    color: "#929292",
+    fontSize: 11,
   },
 
+  // CALENDAR CARD
+
   card: {
-    backgroundColor: "rgba(27, 19, 43, 0.82)",
-    borderRadius: 17,
-    padding: 10,
-    paddingTop: 12,
+    backgroundColor: "#111113",
+    borderRadius: 19,
+    padding: 15,
+    paddingTop: 17,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
+    borderColor: "#303034",
   },
+
+  // MONTH HEADER
 
   monthHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 5,
-    marginBottom: 13,
+    paddingHorizontal: 3,
+    marginBottom: 18,
   },
 
   monthTitle: {
     color: "#FFFFFF",
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "800",
   },
 
   monthSubtitle: {
-    color: "#A99BBE",
-    fontSize: 9,
-    marginTop: 3,
+    color: "#929292",
+    fontSize: 10,
+    marginTop: 5,
   },
 
   navigation: {
     flexDirection: "row",
-    gap: 6,
+    gap: 8,
   },
 
   arrow: {
-    width: 29,
-    height: 29,
-    borderRadius: 9,
-    backgroundColor: "rgba(185,154,255,0.13)",
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "#242426",
     borderWidth: 1,
-    borderColor: "rgba(185,154,255,0.2)",
+    borderColor: "#454549",
     alignItems: "center",
     justifyContent: "center",
   },
 
+  pressed: {
+    backgroundColor: "#3A1B20",
+    borderColor: RED,
+  },
+
+  // WEEKDAYS
+
   weekRow: {
     flexDirection: "row",
-    marginBottom: 5,
+    marginBottom: 9,
   },
 
   weekCell: {
     width: `${100 / 7}%`,
     alignItems: "center",
-    height: 22,
+    height: 25,
     justifyContent: "center",
   },
 
   weekText: {
-    color: "#A99BBE",
+    color: "#88888F",
     fontSize: 9,
     fontWeight: "700",
+    letterSpacing: 0.5,
   },
+
+  // CALENDAR DATES
 
   dateGrid: {
     flexDirection: "row",
@@ -502,30 +557,37 @@ const styles = StyleSheet.create({
   dateCell: {
     width: `${100 / 7}%`,
     alignItems: "center",
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
 
   dateButton: {
-    width: 34,
-    height: 37,
-    borderRadius: 11,
+    width: 38,
+    height: 43,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    gap: 2,
+    gap: 3,
   },
 
   dateText: {
-    color: "#FFFFFF",
-    fontSize: 12,
+    color: "#F5F5F5",
+    fontSize: 13,
     fontWeight: "600",
   },
 
   otherMonthText: {
-    color: "#625B70",
+    color: "#505055",
   },
 
   selectedDate: {
-    backgroundColor: "#783BFF",
+    backgroundColor: RED,
+    borderWidth: 1,
+    borderColor: "#FF7A84",
+    shadowColor: RED,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.4,
+    shadowRadius: 7,
+    elevation: 5,
   },
 
   selectedDateText: {
@@ -535,11 +597,11 @@ const styles = StyleSheet.create({
 
   todayDate: {
     borderWidth: 1,
-    borderColor: "#B99AFF",
+    borderColor: RED,
   },
 
   todayText: {
-    color: "#C5A7FF",
+    color: "#FF6974",
   },
 
   dot: {
@@ -550,126 +612,175 @@ const styles = StyleSheet.create({
   },
 
   taskDot: {
-    backgroundColor: "#B99AFF",
+    backgroundColor: RED,
   },
 
   selectedDot: {
     backgroundColor: "#FFFFFF",
   },
 
+  // DAILY STATISTICS
+
   statsContainer: {
-    marginTop: 9,
-    paddingTop: 10,
+    marginTop: 16,
+    paddingTop: 15,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.10)",
+    borderTopColor: "#303034",
   },
 
   statsHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 9,
+    marginBottom: 13,
     paddingHorizontal: 3,
   },
 
   selectedDateTitle: {
     color: "#FFFFFF",
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
   },
 
   selectedDateSubtitle: {
-    color: "#A99BBE",
-    fontSize: 9,
-    marginTop: 3,
+    color: "#929292",
+    fontSize: 10,
+    marginTop: 4,
   },
 
   totalBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    backgroundColor: "rgba(185,154,255,0.13)",
-    borderRadius: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    gap: 6,
+    backgroundColor: "#35191D",
+    borderWidth: 1,
+    borderColor: "#713039",
+    borderRadius: 9,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
   },
 
   totalNumber: {
-    color: "#C9AEFF",
-    fontSize: 13,
+    color: "#FF6974",
+    fontSize: 14,
     fontWeight: "800",
   },
 
   totalLabel: {
-    color: "#B8ADC9",
+    color: "#D0A0A4",
     fontSize: 8,
     fontWeight: "700",
   },
 
+  // STATISTICS GRID
+
   statsRow: {
     flexDirection: "row",
-    gap: 6,
+    gap: 8,
   },
 
   statBox: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderRadius: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 5,
+    backgroundColor: "#1D1D20",
+    borderRadius: 11,
+    paddingVertical: 11,
+    paddingHorizontal: 7,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
+    borderColor: "#353539",
   },
 
   statHeading: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
+    gap: 4,
   },
 
   statLabel: {
-    color: "#B8ADC9",
+    color: "#A1A1AA",
     fontSize: 8,
     flexShrink: 1,
   },
 
   statValue: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "800",
-    marginTop: 4,
+    marginTop: 6,
   },
 
+  // PROGRESS BAR
+
   progressTrack: {
-    height: 4,
+    height: 5,
     borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "#343438",
     overflow: "hidden",
-    marginTop: 9,
+    marginTop: 14,
   },
 
   progressFill: {
     height: "100%",
     borderRadius: 10,
-    backgroundColor: "#70D6A2",
+    backgroundColor: RED,
   },
 
   emptyText: {
-    color: "#A99BBE",
-    fontSize: 9,
-    marginTop: 7,
+    color: "#929292",
+    fontSize: 10,
+    marginTop: 9,
   },
 
-  addTaskButton: {
-    backgroundColor: "#7654D6",
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    marginTop: 12,
+  // ACTION BUTTONS
+
+  actionButtons: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 17,
+  },
+
+  viewTasksButton: {
+    flex: 1,
+    backgroundColor: "#29292C",
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: "#505055",
+    paddingVertical: 13,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 7,
+  },
+
+  viewTasksPressed: {
+    backgroundColor: "#38383C",
+    transform: [{ scale: 0.98 }],
+  },
+
+  viewTasksText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+
+  addTaskButton: {
+    flex: 1,
+    backgroundColor: RED,
+    borderRadius: 11,
+    paddingVertical: 13,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 7,
+    shadowColor: RED,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+
+  addTaskPressed: {
+    backgroundColor: "#C92E3C",
+    transform: [{ scale: 0.98 }],
   },
 
   addTaskText: {
@@ -677,4 +788,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+
 });

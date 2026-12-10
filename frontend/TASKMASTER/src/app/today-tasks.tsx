@@ -22,6 +22,25 @@ import {
 import Svg, { Circle as SvgCircle } from "react-native-svg";
 
 // --------------------------------------------------
+// THEME
+// --------------------------------------------------
+
+const COLORS = {
+  background: "#101010",
+  surface: "#191919",
+  surfaceLight: "#222222",
+  border: "#303030",
+  red: "#F04452",
+  redDark: "#D93645",
+  redSoft: "#351C20",
+  white: "#FFFFFF",
+  text: "#E8E8E8",
+  muted: "#A1A1AA",
+  subtle: "#737373",
+  green: "#4ADE80",
+};
+
+// --------------------------------------------------
 // TYPES
 // --------------------------------------------------
 
@@ -46,7 +65,7 @@ const initialTasks: Task[] = [
     time: "9:30 – 10:00 AM",
     category: "Meeting",
     priority: "Medium",
-    color: "#A78BFA",
+    color: COLORS.red,
     completed: true,
   },
   {
@@ -55,7 +74,7 @@ const initialTasks: Task[] = [
     time: "11:00 AM – 12:45 PM",
     category: "Work",
     priority: "High",
-    color: "#A78BFA",
+    color: COLORS.red,
     completed: false,
   },
   {
@@ -64,7 +83,7 @@ const initialTasks: Task[] = [
     time: "1:00 – 2:00 PM",
     category: "Personal",
     priority: "Low",
-    color: "#22C3EE",
+    color: COLORS.muted,
     completed: false,
   },
   {
@@ -73,7 +92,7 @@ const initialTasks: Task[] = [
     time: "2:30 – 2:45 PM",
     category: "Personal",
     priority: "High",
-    color: "#22C3EE",
+    color: COLORS.red,
     completed: false,
   },
   {
@@ -82,7 +101,7 @@ const initialTasks: Task[] = [
     time: "3:00 – 3:30 PM",
     category: "Work",
     priority: "Medium",
-    color: "#22C3EE",
+    color: COLORS.red,
     completed: false,
   },
   {
@@ -90,8 +109,8 @@ const initialTasks: Task[] = [
     title: "Finish the pitch deck",
     time: "4:00 – 5:30 PM",
     category: "Project",
-    priority: "High",
-    color: "#A78BFA",
+    priority: "Urgent",
+    color: COLORS.red,
     completed: false,
   },
 ];
@@ -126,7 +145,7 @@ function CompletionCircle({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#393047"
+          stroke={COLORS.border}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -167,10 +186,6 @@ export default function TodayTasksScreen() {
 
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
 
-  // --------------------------------------------------
-  // STATISTICS
-  // --------------------------------------------------
-
   const completedCount = tasks.filter(
     (task) => task.completed
   ).length;
@@ -185,10 +200,6 @@ export default function TodayTasksScreen() {
     (task) => task.completed
   ).length;
 
-  // --------------------------------------------------
-  // ACTIONS
-  // --------------------------------------------------
-
   const toggleTask = (id: string) => {
     setTasks((previousTasks) =>
       previousTasks.map((task) =>
@@ -202,13 +213,13 @@ export default function TodayTasksScreen() {
   const getPriorityColor = (priority: Task["priority"]) => {
     switch (priority) {
       case "Urgent":
-        return "#FB7185";
+        return "#FF5964";
       case "High":
-        return "#FB923C";
+        return "#F04452";
       case "Medium":
-        return "#A78BFA";
+        return "#E5A0A5";
       default:
-        return "#38BDF8";
+        return "#A1A1AA";
     }
   };
 
@@ -219,7 +230,6 @@ export default function TodayTasksScreen() {
   const renderTask = (task: Task, index: number) => {
     const isLast = index === tasks.length - 1;
     const priorityColor = getPriorityColor(task.priority);
-
     const startTime = task.time.split(" – ")[0];
 
     return (
@@ -231,7 +241,7 @@ export default function TodayTasksScreen() {
           </Text>
         </View>
 
-        {/* TIMELINE LINE AND DOT */}
+        {/* TIMELINE */}
         <View style={styles.timelineTrack}>
           <View
             style={[
@@ -240,7 +250,7 @@ export default function TodayTasksScreen() {
             ]}
           >
             {task.completed && (
-              <Check size={10} color="#FFFFFF" />
+              <Check size={9} color="#FFFFFF" />
             )}
           </View>
 
@@ -249,13 +259,14 @@ export default function TodayTasksScreen() {
           )}
         </View>
 
-        {/* TASK INFORMATION - NO CARD */}
+        {/* TASK INFORMATION */}
         <View style={styles.taskContent}>
-          {/* CATEGORY AND COMPLETION */}
           <View style={styles.taskTopRow}>
-            <Text style={styles.categoryText}>
-              {task.category.toUpperCase()}
-            </Text>
+            <View style={styles.categoryBadge}>
+              <Text style={styles.categoryText}>
+                {task.category.toUpperCase()}
+              </Text>
+            </View>
 
             <Pressable
               onPress={() => toggleTask(task.id)}
@@ -264,19 +275,18 @@ export default function TodayTasksScreen() {
             >
               {task.completed ? (
                 <CheckCircle2
-                  size={17}
-                  color="#4ADE80"
+                  size={19}
+                  color={COLORS.red}
                 />
               ) : (
                 <Circle
-                  size={17}
-                  color="#746987"
+                  size={19}
+                  color={COLORS.subtle}
                 />
               )}
             </Pressable>
           </View>
 
-          {/* TITLE */}
           <Text
             style={[
               styles.taskTitle,
@@ -286,32 +296,31 @@ export default function TodayTasksScreen() {
             {task.title}
           </Text>
 
-          {/* TIME AND CATEGORY DETAILS */}
           <View style={styles.taskDetails}>
-            <Clock3 size={11} color="#81758F" />
-
+            <Clock3 size={12} color={COLORS.subtle} />
             <Text style={styles.taskDetailText}>
               {task.time}
             </Text>
           </View>
 
-          {/* PRIORITY */}
           <View style={styles.taskBottomRow}>
             <View style={styles.priorityRow}>
-              <Flag
-                size={11}
-                color={priorityColor}
-              />
-
+              <Flag size={12} color={priorityColor} />
               <Text
                 style={[
                   styles.priorityText,
                   { color: priorityColor },
                 ]}
               >
-                {task.priority}
+                {task.priority} Priority
               </Text>
             </View>
+
+            {task.completed && (
+              <Text style={styles.completedLabel}>
+                COMPLETED
+              </Text>
+            )}
           </View>
 
           {!isLast && (
@@ -342,10 +351,7 @@ export default function TodayTasksScreen() {
               onPress={() => router.back()}
               style={styles.backButton}
             >
-              <ArrowLeft
-                size={21}
-                color="#FFFFFF"
-              />
+              <ArrowLeft size={20} color={COLORS.white} />
             </Pressable>
 
             <View style={styles.headerTextContainer}>
@@ -357,15 +363,16 @@ export default function TodayTasksScreen() {
                 Your complete daily timeline
               </Text>
             </View>
+
+            <View style={styles.headerAccent}>
+              <CalendarDays size={19} color={COLORS.red} />
+            </View>
           </View>
 
-          {/* DATE */}
+          {/* DATE CARD */}
           <View style={styles.dateCard}>
             <View style={styles.dateIcon}>
-              <CalendarDays
-                size={21}
-                color="#A78BFA"
-              />
+              <CalendarDays size={21} color={COLORS.red} />
             </View>
 
             <View style={{ flex: 1 }}>
@@ -381,11 +388,21 @@ export default function TodayTasksScreen() {
                 Stay focused and make today productive.
               </Text>
             </View>
+
+            <View style={styles.dateAccent} />
           </View>
 
-          {/* COMPACT TASK STATS */}
+          {/* STATISTICS */}
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>
+              Daily Progress
+            </Text>
+            <Text style={styles.sectionCaption}>
+              YOUR OVERVIEW
+            </Text>
+          </View>
+
           <View style={styles.miniStatsContainer}>
-            {/* TOTAL TASKS */}
             <View style={styles.miniStatCard}>
               <View style={styles.miniStatInfo}>
                 <Text style={styles.miniStatLabel}>
@@ -404,11 +421,10 @@ export default function TodayTasksScreen() {
               <CompletionCircle
                 completed={completedCount}
                 total={tasks.length}
-                color="#A78BFA"
+                color={COLORS.red}
               />
             </View>
 
-            {/* PRIORITY TASKS */}
             <View style={styles.miniStatCard}>
               <View style={styles.miniStatInfo}>
                 <Text style={styles.miniStatLabel}>
@@ -427,7 +443,7 @@ export default function TodayTasksScreen() {
               <CompletionCircle
                 completed={completedPriorityCount}
                 total={priorityTasks.length}
-                color="#FB7185"
+                color="#FFFFFF"
               />
             </View>
           </View>
@@ -435,19 +451,18 @@ export default function TodayTasksScreen() {
           {/* TIMELINE HEADING */}
           <View style={styles.timelineHeading}>
             <View>
-              <Text style={styles.timelineTitle}>
+              <Text style={styles.sectionTitle}>
                 Task Timeline
               </Text>
 
               <Text style={styles.timelineSubtitle}>
-                Activities arranged by start time
+                Your activities arranged by start time
               </Text>
             </View>
 
-            <Clock3
-              size={18}
-              color="#A78BFA"
-            />
+            <View style={styles.timelineIcon}>
+              <Clock3 size={17} color={COLORS.red} />
+            </View>
           </View>
 
           {/* TIMELINE */}
@@ -457,22 +472,25 @@ export default function TodayTasksScreen() {
 
           {/* SUGGESTIONS */}
           <View style={styles.suggestionsHeading}>
-            <Text style={styles.timelineTitle}>
-              Suggestions for You
-            </Text>
+            <View>
+              <Text style={styles.sectionTitle}>
+                Suggestions for You
+              </Text>
 
-            <Sparkles
-              size={18}
-              color="#A78BFA"
-            />
+              <Text style={styles.timelineSubtitle}>
+                A little guidance for a productive day
+              </Text>
+            </View>
+
+            <View style={styles.timelineIcon}>
+              <Sparkles size={17} color={COLORS.red} />
+            </View>
           </View>
 
+          {/* SUGGESTION 1 */}
           <View style={styles.suggestionCard}>
             <View style={styles.suggestionIcon}>
-              <Sparkles
-                size={19}
-                color="#A78BFA"
-              />
+              <Sparkles size={19} color={COLORS.red} />
             </View>
 
             <View style={styles.suggestionContent}>
@@ -488,12 +506,10 @@ export default function TodayTasksScreen() {
             </View>
           </View>
 
+          {/* SUGGESTION 2 */}
           <View style={styles.suggestionCard}>
             <View style={styles.suggestionIcon}>
-              <Clock3
-                size={19}
-                color="#22C3EE"
-              />
+              <Clock3 size={19} color={COLORS.red} />
             </View>
 
             <View style={styles.suggestionContent}>
@@ -508,12 +524,10 @@ export default function TodayTasksScreen() {
             </View>
           </View>
 
+          {/* SUGGESTION 3 */}
           <View style={styles.suggestionCard}>
             <View style={styles.suggestionIcon}>
-              <Flag
-                size={19}
-                color="#F0A6C8"
-              />
+              <Flag size={19} color={COLORS.red} />
             </View>
 
             <View style={styles.suggestionContent}>
@@ -542,117 +556,174 @@ export default function TodayTasksScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#100D18",
+    backgroundColor: COLORS.background,
   },
+
   container: {
     flex: 1,
-    backgroundColor: "#100D18",
+    backgroundColor: COLORS.background,
   },
+
   content: {
     paddingHorizontal: 18,
-    paddingTop: 12,
+    paddingTop: 16,
     paddingBottom: 35,
   },
 
-  // Header
+  // HEADER
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 22,
+    marginBottom: 24,
   },
+
   backButton: {
     width: 42,
     height: 42,
     borderRadius: 13,
-    backgroundColor: "#292236",
+    backgroundColor: COLORS.surfaceLight,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 13,
   },
+
   headerTextContainer: {
     flex: 1,
   },
+
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 21,
-    fontWeight: "700",
-  },
-  headerSubtitle: {
-    color: "#A9A1B7",
-    fontSize: 12,
-    marginTop: 4,
+    fontWeight: "800",
   },
 
-  // Date
+  headerSubtitle: {
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 5,
+  },
+
+  headerAccent: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.redSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  // DATE
   dateCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#211A30",
-    borderRadius: 14,
-    padding: 13,
-    marginBottom: 16,
+    backgroundColor: COLORS.surface,
+    borderRadius: 16,
+    padding: 15,
+    marginBottom: 25,
     gap: 12,
     borderWidth: 1,
-    borderColor: "#382C4C",
+    borderColor: COLORS.border,
+    overflow: "hidden",
   },
+
   dateIcon: {
-    width: 43,
-    height: 43,
+    width: 45,
+    height: 45,
     borderRadius: 13,
-    backgroundColor: "#34254C",
+    backgroundColor: COLORS.redSoft,
     justifyContent: "center",
     alignItems: "center",
   },
+
   dateTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 14,
     fontWeight: "700",
   },
+
   dateSubtitle: {
-    color: "#AAA1B8",
+    color: COLORS.muted,
     fontSize: 10,
-    marginTop: 4,
+    marginTop: 5,
   },
 
-  // Compact Statistics
+  dateAccent: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: 3,
+    backgroundColor: COLORS.red,
+  },
+
+  // SECTION HEADINGS
+  sectionHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 13,
+  },
+
+  sectionTitle: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontWeight: "800",
+  },
+
+  sectionCaption: {
+    color: COLORS.red,
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+
+  // STATS
   miniStatsContainer: {
     flexDirection: "row",
-    gap: 10,
-    marginBottom: 25,
+    gap: 11,
+    marginBottom: 30,
   },
+
   miniStatCard: {
     flex: 1,
-    minHeight: 88,
-    backgroundColor: "#211A30",
+    minHeight: 100,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: "#382C4C",
-    borderRadius: 13,
-    paddingHorizontal: 11,
-    paddingVertical: 10,
+    borderColor: COLORS.border,
+    borderRadius: 15,
+    paddingHorizontal: 12,
+    paddingVertical: 13,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
+
   miniStatInfo: {
     flex: 1,
   },
+
   miniStatLabel: {
-    color: "#A99DBA",
+    color: COLORS.muted,
     fontSize: 8,
     fontWeight: "800",
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
+
   miniStatNumber: {
-    color: "#FFFFFF",
-    fontSize: 21,
-    fontWeight: "800",
-    marginTop: 4,
+    color: COLORS.white,
+    fontSize: 23,
+    fontWeight: "900",
+    marginTop: 5,
   },
+
   miniStatSubtext: {
-    color: "#958BA4",
-    fontSize: 8,
-    marginTop: 2,
+    color: COLORS.subtle,
+    fontSize: 9,
+    marginTop: 3,
   },
+
   circleCenter: {
     position: "absolute",
     top: 0,
@@ -662,171 +733,216 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   circlePercentage: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "900",
   },
 
-  // Timeline Heading
+  // TIMELINE
   timelineHeading: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 22,
-  },
-  timelineTitle: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  timelineSubtitle: {
-    color: "#958BA4",
-    fontSize: 10,
-    marginTop: 5,
-  },
-  timelineContainer: {
-    paddingTop: 2,
     marginBottom: 25,
   },
 
-  // Timeline
+  timelineSubtitle: {
+    color: COLORS.muted,
+    fontSize: 10,
+    marginTop: 5,
+    lineHeight: 15,
+  },
+
+  timelineIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: COLORS.redSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  timelineContainer: {
+    paddingTop: 2,
+    marginBottom: 28,
+  },
+
   timelineRow: {
     flexDirection: "row",
-    minHeight: 115,
+    minHeight: 120,
   },
+
   timeColumn: {
-    width: 67,
-    paddingTop: 1,
+    width: 69,
+    paddingTop: 2,
   },
+
   startTime: {
-    color: "#D6C9F5",
+    color: COLORS.muted,
     fontSize: 10,
     fontWeight: "700",
   },
+
   timelineTrack: {
     width: 23,
     alignItems: "center",
   },
+
   timelineDot: {
     width: 13,
     height: 13,
     borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: "#A78BFA",
-    backgroundColor: "#100D18",
+    borderWidth: 2,
+    borderColor: COLORS.red,
+    backgroundColor: COLORS.background,
     justifyContent: "center",
     alignItems: "center",
     zIndex: 2,
   },
+
   completedDot: {
-    backgroundColor: "#16A34A",
-    borderColor: "#4ADE80",
+    backgroundColor: COLORS.red,
+    borderColor: COLORS.red,
   },
+
   timelineLine: {
     position: "absolute",
     top: 13,
     bottom: 0,
     width: 1.5,
-    backgroundColor: "#49375F",
+    backgroundColor: "#393030",
   },
 
-  // Task Content - No Card
+  // TASK CONTENT
   taskContent: {
     flex: 1,
     marginLeft: 9,
-    paddingBottom: 17,
+    paddingBottom: 18,
   },
+
   taskTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 9,
   },
+
+  categoryBadge: {
+    backgroundColor: COLORS.redSoft,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 5,
+  },
+
   categoryText: {
-    color: "#A78BFA",
+    color: "#FF8991",
     fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1,
+    fontWeight: "900",
+    letterSpacing: 0.8,
   },
+
   completionButton: {
-    padding: 2,
+    padding: 3,
   },
+
   taskTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 13,
     fontWeight: "700",
-    marginBottom: 8,
+    marginBottom: 9,
   },
+
   completedTitle: {
-    color: "#AAB8AC",
+    color: "#929292",
+    textDecorationLine: "line-through",
   },
+
   taskDetails: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 9,
+    marginBottom: 10,
   },
+
   taskDetailText: {
-    color: "#81758F",
+    color: COLORS.muted,
     fontSize: 9,
   },
+
   taskBottomRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
   },
+
   priorityRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
+
   priorityText: {
     fontSize: 9,
     fontWeight: "700",
   },
-  taskSeparator: {
-    height: 1,
-    backgroundColor: "#30263D",
-    marginTop: 16,
+
+  completedLabel: {
+    color: COLORS.green,
+    fontSize: 7,
+    fontWeight: "900",
+    letterSpacing: 0.7,
   },
 
-  // Suggestions
+  taskSeparator: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    marginTop: 17,
+  },
+
+  // SUGGESTIONS
   suggestionsHeading: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 16,
-    marginTop: 3,
+    marginTop: 2,
   },
+
   suggestionCard: {
     flexDirection: "row",
-    backgroundColor: "#211A30",
-    borderRadius: 13,
-    padding: 13,
-    marginBottom: 10,
+    backgroundColor: COLORS.surface,
+    borderRadius: 15,
+    padding: 14,
+    marginBottom: 11,
     gap: 12,
     borderWidth: 1,
-    borderColor: "#382C4C",
+    borderColor: COLORS.border,
   },
+
   suggestionIcon: {
-    width: 38,
-    height: 38,
+    width: 39,
+    height: 39,
     borderRadius: 12,
-    backgroundColor: "#34254C",
+    backgroundColor: COLORS.redSoft,
     justifyContent: "center",
     alignItems: "center",
   },
+
   suggestionContent: {
     flex: 1,
   },
+
   suggestionTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
   },
+
   suggestionDescription: {
-    color: "#B8B2C5",
+    color: COLORS.muted,
     fontSize: 10,
     lineHeight: 16,
-    marginTop: 5,
+    marginTop: 6,
   },
 });

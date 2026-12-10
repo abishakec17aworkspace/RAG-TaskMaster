@@ -1,5 +1,6 @@
 
 import React, { useMemo, useRef, useState } from "react";
+
 import {
   View,
   Text,
@@ -9,7 +10,9 @@ import {
   PanResponder,
   useWindowDimensions,
 } from "react-native";
+
 import { useRouter } from "expo-router";
+
 import {
   Sparkles,
   X,
@@ -20,6 +23,22 @@ import {
   CheckCircle2,
   MessageCircle,
 } from "lucide-react-native";
+
+// --------------------------------------------------
+// THEME
+// --------------------------------------------------
+
+const COLORS = {
+  red: "#F04452",
+  redDark: "#D93645",
+  white: "#FFFFFF",
+  background: "#111113",
+  card: "#1B1B1F",
+  cardInner: "#222226",
+  border: "rgba(255,255,255,0.09)",
+  muted: "#A1A1AA",
+  darkMuted: "#686870",
+};
 
 // --------------------------------------------------
 // TASK TYPE
@@ -167,7 +186,7 @@ const generateSuggestions = (allTasks: Task[]): Suggestion[] => {
       category: "PRIORITY",
       time: formatTime(priorityTask.startTime),
       icon: "priority",
-      color: "#FB7185",
+      color: COLORS.red,
     });
   } else {
     suggestions.push({
@@ -177,7 +196,7 @@ const generateSuggestions = (allTasks: Task[]): Suggestion[] => {
         "Review your upcoming tasks and decide what deserves your attention next.",
       category: "PRIORITY",
       icon: "priority",
-      color: "#A78BFA",
+      color: "#A1A1AA",
     });
   }
 
@@ -202,7 +221,7 @@ const generateSuggestions = (allTasks: Task[]): Suggestion[] => {
       category: "UPCOMING",
       time: formatTime(upcomingTask.startTime),
       icon: "time",
-      color: "#38BDF8",
+      color: "#60A5FA",
     });
   } else if (pendingTasks.length > 0) {
     suggestions.push({
@@ -212,7 +231,7 @@ const generateSuggestions = (allTasks: Task[]): Suggestion[] => {
         "Your scheduled task times have passed. Review your remaining tasks and adjust your plan.",
       category: "SCHEDULE",
       icon: "time",
-      color: "#38BDF8",
+      color: "#60A5FA",
     });
   } else {
     suggestions.push({
@@ -221,7 +240,7 @@ const generateSuggestions = (allTasks: Task[]): Suggestion[] => {
       message: "You have no pending scheduled tasks for today.",
       category: "SCHEDULE",
       icon: "time",
-      color: "#38BDF8",
+      color: "#60A5FA",
     });
   }
 
@@ -235,7 +254,7 @@ const generateSuggestions = (allTasks: Task[]): Suggestion[] => {
         "You don't have any tasks scheduled for today. Consider planning your next priorities.",
       category: "DAILY PLAN",
       icon: "calendar",
-      color: "#A78BFA",
+      color: "#A1A1AA",
     });
   } else if (pendingTasks.length === 0) {
     suggestions.push({
@@ -298,12 +317,12 @@ export default function FloatingAISuggestions() {
     useWindowDimensions();
 
   const BUTTON_SIZE = 57;
-  const BOX_WIDTH = Math.min(285, screenWidth - 20);
+  const BOX_WIDTH = Math.min(300, screenWidth - 20);
   const EDGE = 8;
 
   const [visible, setVisible] = useState(false);
 
-  // Initial icon position
+  // INITIAL ICON POSITION
 
   const [position, setPosition] = useState({
     x: Math.max(EDGE, screenWidth - BUTTON_SIZE - 18),
@@ -321,9 +340,7 @@ export default function FloatingAISuggestions() {
     []
   );
 
-  // ------------------------------------------------
   // LIMIT ICON POSITION TO SCREEN
-  // ------------------------------------------------
 
   const clampPosition = (x: number, y: number) => {
     const maxX = screenWidth - BUTTON_SIZE - EDGE;
@@ -335,21 +352,15 @@ export default function FloatingAISuggestions() {
     };
   };
 
-  // ------------------------------------------------
   // PAN RESPONDER
-  // Parent detects dragging.
-  // Child Pressable handles taps.
-  // ------------------------------------------------
 
   const panResponder = useMemo(
     () =>
       PanResponder.create({
-        // Do not capture ordinary taps.
         onStartShouldSetPanResponder: () => false,
 
         onStartShouldSetPanResponderCapture: () => false,
 
-        // Activate only after the finger moves.
         onMoveShouldSetPanResponder: (_, gesture) =>
           Math.abs(gesture.dx) > 4 ||
           Math.abs(gesture.dy) > 4,
@@ -375,10 +386,7 @@ export default function FloatingAISuggestions() {
           setPosition(nextPosition);
         },
 
-        onPanResponderRelease: () => {
-          // No toggle here.
-          // A normal tap is handled by Pressable.
-        },
+        onPanResponderRelease: () => {},
 
         onPanResponderTerminate: () => {},
 
@@ -387,9 +395,7 @@ export default function FloatingAISuggestions() {
     [screenWidth, screenHeight]
   );
 
-  // ------------------------------------------------
-  // SUGGESTION BOX POSITION
-  // ------------------------------------------------
+  // POPUP POSITION
 
   const popupLeft = Math.max(
     EDGE,
@@ -401,8 +407,7 @@ export default function FloatingAISuggestions() {
 
   const popupHeight = 470;
 
-  const showAbove =
-    position.y > popupHeight + 30;
+  const showAbove = position.y > popupHeight + 30;
 
   const popupTop = showAbove
     ? Math.max(EDGE, position.y - popupHeight - 15)
@@ -411,25 +416,19 @@ export default function FloatingAISuggestions() {
         position.y + BUTTON_SIZE + 15
       );
 
-  // ------------------------------------------------
   // OPEN AI CHAT
-  // ------------------------------------------------
 
   const openAIChat = () => {
     setVisible(false);
     router.push("/(tabs)/ai-generation");
   };
 
-  // ------------------------------------------------
   // RENDER
-  // ------------------------------------------------
 
   return (
-    <View
-      style={styles.root}
-      pointerEvents="box-none"
-    >
-      {/* FULL SCREEN DARK OVERLAY */}
+    <View style={styles.root} pointerEvents="box-none">
+
+      {/* DARK BACKGROUND OVERLAY */}
 
       {visible && (
         <Pressable
@@ -438,7 +437,7 @@ export default function FloatingAISuggestions() {
         />
       )}
 
-      {/* DAILY SUGGESTIONS BOX */}
+      {/* AI SUGGESTIONS BOX */}
 
       {visible && (
         <View
@@ -456,7 +455,7 @@ export default function FloatingAISuggestions() {
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <View style={styles.headerIcon}>
-                <Sparkles size={17} color="#C4B5FD" />
+                <Sparkles size={18} color={COLORS.red} />
               </View>
 
               <View>
@@ -475,14 +474,14 @@ export default function FloatingAISuggestions() {
               style={styles.closeButton}
               hitSlop={10}
             >
-              <X size={17} color="#A99DBA" />
+              <X size={17} color={COLORS.muted} />
             </Pressable>
           </View>
 
           {/* DATE */}
 
           <View style={styles.dateRow}>
-            <CalendarCheck size={12} color="#A78BFA" />
+            <CalendarCheck size={13} color={COLORS.red} />
 
             <Text style={styles.dateText}>
               {new Date().toLocaleDateString("en-IN", {
@@ -547,7 +546,7 @@ export default function FloatingAISuggestions() {
 
                 {item.time && (
                   <View style={styles.timeTag}>
-                    <Clock3 size={11} color="#A78BFA" />
+                    <Clock3 size={11} color={COLORS.red} />
 
                     <Text style={styles.timeText}>
                       {item.time}
@@ -564,19 +563,24 @@ export default function FloatingAISuggestions() {
             onPress={openAIChat}
             style={styles.chatButton}
           >
-            <MessageCircle size={16} color="#FFFFFF" />
+            <MessageCircle size={16} color={COLORS.white} />
 
             <Text style={styles.chatButtonText}>
               Ask Kry AI
             </Text>
 
-            <ArrowUpRight size={15} color="#FFFFFF" />
+            <ArrowUpRight size={15} color={COLORS.white} />
           </Pressable>
 
-          <Text style={styles.footerText}>
-            <Sparkles size={10} color="#A78BFA" />{" "}
-            Powered by Kry AI
-          </Text>
+          {/* FOOTER */}
+
+          <View style={styles.footer}>
+            <Sparkles size={10} color={COLORS.red} />
+
+            <Text style={styles.footerText}>
+              Powered by Kry AI
+            </Text>
+          </View>
 
           {/* SPEECH POINTER */}
 
@@ -603,7 +607,7 @@ export default function FloatingAISuggestions() {
         </View>
       )}
 
-      {/* DRAGGABLE ICON WRAPPER */}
+      {/* DRAGGABLE ICON */}
 
       <View
         {...panResponder.panHandlers}
@@ -615,16 +619,14 @@ export default function FloatingAISuggestions() {
           },
         ]}
       >
-        {/* ACTUAL ICON BUTTON */}
-
         <Pressable
           onPress={() => setVisible((previous) => !previous)}
           style={styles.floatingButton}
         >
           {visible ? (
-            <X size={23} color="#FFFFFF" />
+            <X size={23} color={COLORS.white} />
           ) : (
-            <Sparkles size={23} color="#FFFFFF" />
+            <Sparkles size={23} color={COLORS.white} />
           )}
 
           <View style={styles.floatingBadge}>
@@ -649,11 +651,11 @@ const styles = StyleSheet.create({
     elevation: 20,
   },
 
-  // FULL SCREEN OVERLAY
+  // BACKGROUND OVERLAY
 
   backgroundOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0, 0, 0, 0.42)",
+    backgroundColor: "rgba(0,0,0,0.58)",
     zIndex: 1,
   },
 
@@ -670,20 +672,22 @@ const styles = StyleSheet.create({
   // FLOATING BUTTON
 
   floatingButton: {
-    width: 57,
-    height: 57,
+    width: 50,
+    height: 50,
     borderRadius: 19,
-    backgroundColor: "#7654D6",
+    backgroundColor: COLORS.red,
     justifyContent: "center",
     alignItems: "center",
     elevation: 10,
-    shadowColor: "#7654D6",
+    shadowColor: COLORS.red,
     shadowOffset: {
       width: 0,
       height: 4,
     },
     shadowOpacity: 0.4,
-    shadowRadius: 9,
+    shadowRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
   },
 
   floatingBadge: {
@@ -693,15 +697,15 @@ const styles = StyleSheet.create({
     width: 21,
     height: 21,
     borderRadius: 11,
-    backgroundColor: "#FB7185",
+    backgroundColor: COLORS.white,
     borderWidth: 2,
-    borderColor: "#100D18",
+    borderColor: COLORS.background,
     alignItems: "center",
     justifyContent: "center",
   },
 
   floatingBadgeText: {
-    color: "#FFFFFF",
+    color: COLORS.red,
     fontSize: 8,
     fontWeight: "900",
   },
@@ -710,20 +714,19 @@ const styles = StyleSheet.create({
 
   suggestionBox: {
     position: "absolute",
-    maxHeight: 470,
-    backgroundColor: "#181321",
+    maxHeight: 600,
+    backgroundColor: "#171719",
     borderWidth: 1,
-    borderColor: "#49375F",
-    borderRadius: 18,
-    padding: 13,
-    marginBottom: 15,
-    shadowColor: "#7654D6",
+    borderColor: "rgba(240,68,82,0.35)",
+    borderRadius: 20,
+    padding: 18,
+    shadowColor: "#000000",
     shadowOffset: {
       width: 0,
-      height: 5,
+      height: 7,
     },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
     elevation: 15,
     zIndex: 1001,
   },
@@ -740,35 +743,37 @@ const styles = StyleSheet.create({
   headerLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: 10,
   },
 
   headerIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    backgroundColor: "#7654D630",
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: "rgba(240,68,82,0.13)",
+    borderWidth: 1,
+    borderColor: "rgba(240,68,82,0.18)",
     alignItems: "center",
     justifyContent: "center",
   },
 
   headerTitle: {
-    color: "#FFFFFF",
-    fontSize: 13,
+    color: COLORS.white,
+    fontSize: 14,
     fontWeight: "800",
   },
 
   headerSubtitle: {
-    color: "#958BA4",
-    fontSize: 9,
-    marginTop: 3,
+    color: COLORS.muted,
+    fontSize: 10,
+    marginTop: 4,
   },
 
   closeButton: {
-    width: 29,
-    height: 29,
-    borderRadius: 9,
-    backgroundColor: "#30263D",
+    width: 31,
+    height: 31,
+    borderRadius: 10,
+    backgroundColor: "rgba(255,255,255,0.07)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -778,31 +783,34 @@ const styles = StyleSheet.create({
   dateRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingBottom: 11,
+    gap: 7,
+    paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#382C4C",
-    marginBottom: 10,
+    borderBottomColor: "rgba(255,255,255,0.08)",
+    marginBottom: 11,
   },
 
   dateText: {
-    color: "#C4B5FD",
+    color: COLORS.muted,
     fontSize: 10,
     fontWeight: "600",
   },
 
   todayBadge: {
-    backgroundColor: "#7654D630",
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 5,
+    backgroundColor: "rgba(240,68,82,0.13)",
+    borderWidth: 1,
+    borderColor: "rgba(240,68,82,0.18)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
     marginLeft: "auto",
   },
 
   todayBadgeText: {
-    color: "#C4B5FD",
+    color: COLORS.red,
     fontSize: 8,
-    fontWeight: "800",
+    fontWeight: "900",
+    letterSpacing: 0.6,
   },
 
   // SUGGESTION SCROLL
@@ -814,24 +822,24 @@ const styles = StyleSheet.create({
   // SUGGESTION CARDS
 
   suggestionCard: {
-    backgroundColor: "#211A30",
+    backgroundColor: "#202023",
     borderWidth: 1,
-    borderColor: "#382C4C",
-    borderRadius: 12,
-    padding: 11,
+    borderColor: "rgba(255,255,255,0.07)",
+    borderRadius: 13,
+    padding: 12,
     marginBottom: 9,
   },
 
   cardTop: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 9,
   },
 
   cardIcon: {
-    width: 31,
-    height: 31,
-    borderRadius: 9,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -841,30 +849,30 @@ const styles = StyleSheet.create({
   },
 
   category: {
-    color: "#A78BFA",
-    fontSize: 7,
+    color: COLORS.red,
+    fontSize: 8,
     fontWeight: "900",
-    letterSpacing: 0.8,
-    marginBottom: 3,
+    letterSpacing: 0.9,
+    marginBottom: 4,
   },
 
   cardTitle: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 11,
     fontWeight: "800",
   },
 
   number: {
-    color: "#59496F",
+    color: COLORS.darkMuted,
     fontSize: 11,
     fontWeight: "800",
   },
 
   cardMessage: {
-    color: "#AFA5BE",
+    color: "#B4B4BC",
     fontSize: 10,
     lineHeight: 16,
-    marginTop: 9,
+    marginTop: 10,
   },
 
   timeTag: {
@@ -872,15 +880,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     gap: 5,
-    backgroundColor: "#7654D620",
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 6,
+    backgroundColor: "rgba(240,68,82,0.10)",
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 7,
     marginTop: 9,
   },
 
   timeText: {
-    color: "#C4B5FD",
+    color: COLORS.white,
     fontSize: 9,
     fontWeight: "700",
   },
@@ -888,29 +896,36 @@ const styles = StyleSheet.create({
   // CHAT BUTTON
 
   chatButton: {
-    height: 39,
-    backgroundColor: "#7654D6",
-    borderRadius: 10,
+    height: 43,
+    backgroundColor: COLORS.red,
+    borderRadius: 11,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 8,
-    marginTop: 3,
+    gap: 9,
+    marginTop: 5,
   },
 
   chatButtonText: {
-    color: "#FFFFFF",
-    fontSize: 11,
+    color: COLORS.white,
+    fontSize: 12,
     fontWeight: "800",
   },
 
   // FOOTER
 
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 11,
+  },
+
   footerText: {
-    color: "#81758F",
-    fontSize: 8,
-    textAlign: "center",
-    marginTop: 10,
+    color: COLORS.darkMuted,
+    fontSize: 9,
+    fontWeight: "600",
   },
 
   // SPEECH POINTER
@@ -919,8 +934,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 13,
     height: 13,
-    backgroundColor: "#181321",
-    borderColor: "#49375F",
+    backgroundColor: "#171719",
+    borderColor: "rgba(240,68,82,0.35)",
     transform: [{ rotate: "45deg" }],
   },
 

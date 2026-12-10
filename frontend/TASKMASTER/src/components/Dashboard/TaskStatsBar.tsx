@@ -8,6 +8,10 @@ import {
 
 import Svg, { Circle } from "react-native-svg";
 
+// --------------------------------------------------
+// TYPES & COLORS
+// --------------------------------------------------
+
 interface TaskStatsBarProps {
   total: number;
   priority: number;
@@ -16,31 +20,33 @@ interface TaskStatsBarProps {
   failed: number;
 }
 
+const WHITE = "#FFFFFF";
+
 const stats = [
   {
     key: "priority",
     label: "Priority",
-    color: "#F97373",
+    color: "#FFFFFF",
   },
   {
     key: "finished",
     label: "Finished",
-    color: "#4ADE80",
+    color: "#E5E5E5",
   },
   {
     key: "pending",
     label: "Pending",
-    color: "#38BDF8",
+    color: "#BDBDBD",
   },
   {
     key: "failed",
     label: "Failed",
-    color: "#F43F5E",
+    color: "#888888",
   },
 ] as const;
 
 // --------------------------------------------------
-// COMPACT CIRCULAR PROGRESS
+// CIRCULAR PROGRESS
 // --------------------------------------------------
 
 function CircularProgress({
@@ -70,7 +76,7 @@ function CircularProgress({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="rgba(255,255,255,0.10)"
+          stroke="#383838"
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -156,35 +162,35 @@ export default function TaskStatsBar({
           <View style={styles.liveDot} />
 
           <Text style={styles.badgeText}>
-            Overview
+            OVERVIEW
           </Text>
         </View>
       </View>
 
-      {/* COMPACT STATISTICS */}
+      {/* STATISTICS LAYOUT */}
 
       <View style={styles.statsLayout}>
 
-        {/* TOTAL */}
+        {/* TOTAL CARD */}
 
         <View style={styles.totalCard}>
           <Text style={styles.totalLabel}>
-            TOTAL
+            TOTAL TASKS
           </Text>
 
           <CircularProgress
             value={total}
             percentage={total > 0 ? 100 : 0}
-            color="#A855F7"
+            color={WHITE}
             size={105}
           />
 
           <Text style={styles.totalCaption}>
-            All Tasks
+            Overall Activity
           </Text>
         </View>
 
-        {/* 2 X 2 GRID */}
+        {/* STATISTICS GRID */}
 
         <View style={styles.grid}>
           {stats.map((stat) => (
@@ -230,19 +236,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 10,
+    marginBottom: 11,
   },
 
   title: {
-    color: "#FFFFFF",
+    color: WHITE,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
+    letterSpacing: 0.2,
   },
 
   description: {
-    color: "#9993A8",
+    color: "#999999",
     fontSize: 9,
-    marginTop: 2,
+    marginTop: 3,
   },
 
   // BADGE
@@ -250,26 +257,27 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    gap: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
     borderRadius: 20,
-    backgroundColor: "rgba(168,85,247,0.12)",
+    backgroundColor: "#292929",
     borderWidth: 1,
-    borderColor: "rgba(168,85,247,0.25)",
+    borderColor: "#454545",
   },
 
   liveDot: {
-    width: 5,
-    height: 5,
+    width: 6,
+    height: 6,
     borderRadius: 5,
-    backgroundColor: "#A855F7",
+    backgroundColor: WHITE,
   },
 
   badgeText: {
-    color: "#C084FC",
+    color: "#E5E5E5",
     fontSize: 8,
-    fontWeight: "600",
+    fontWeight: "800",
+    letterSpacing: 0.7,
   },
 
   // MAIN LAYOUT
@@ -288,26 +296,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 8,
-    borderRadius: 16,
-    backgroundColor: "rgba(22,17,34,0.88)",
+
+    borderRadius: 15,
+    backgroundColor: "#171717",
+
     borderWidth: 1,
-    borderColor: "rgba(168,85,247,0.25)",
-    shadowColor: "#A855F7",
-    shadowOpacity: 0.10,
-    shadowRadius: 8,
-    elevation: 3,
+    borderColor: "#454545",
   },
 
   totalLabel: {
-    color: "#C084FC",
+    color: "#E5E5E5",
     fontSize: 9,
-    fontWeight: "700",
-    letterSpacing: 1.5,
+    fontWeight: "800",
+    letterSpacing: 1.3,
     marginBottom: 6,
   },
 
   totalCaption: {
-    color: "#9993A8",
+    color: "#A1A1AA",
     fontSize: 8,
     marginTop: 5,
   },
@@ -326,19 +332,22 @@ const styles = StyleSheet.create({
     width: "48%",
     flexGrow: 1,
     minWidth: 0,
+
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 5,
+
     borderRadius: 13,
-    backgroundColor: "rgba(22,17,34,0.88)",
+    backgroundColor: "#202020",
+
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
+    borderColor: "#383838",
   },
 
   gridLabel: {
-    color: "#F4F0FA",
+    color: "#E5E5E5",
     fontSize: 9,
-    fontWeight: "600",
+    fontWeight: "700",
     marginTop: 4,
   },
 
@@ -355,15 +364,16 @@ const styles = StyleSheet.create({
   },
 
   value: {
-    color: "#FFFFFF",
-    fontWeight: "700",
+    color: WHITE,
+    fontWeight: "800",
     fontVariant: ["tabular-nums"],
   },
 
   percentage: {
-    color: "#A99AB9",
+    color: "#A1A1AA",
     fontSize: 7,
     marginTop: 1,
+    fontWeight: "600",
   },
 
 });

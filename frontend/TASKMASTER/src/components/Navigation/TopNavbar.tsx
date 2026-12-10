@@ -60,24 +60,25 @@ export default function TopNavbar() {
 
   return (
     <View style={styles.container}>
-
       {/* Brand and Action Icons */}
       <View style={styles.topRow}>
         <View style={styles.brandContainer}>
-          <Text style={styles.brand}>Kry-Task</Text>
-          <Text style={styles.tagline}>PRODUCTIVITY WORKSPACE</Text>
+          <Text style={styles.brand}>
+            Kry-Task<Text style={styles.brandDot}>.</Text>
+          </Text>
+          <Text style={styles.tagline}>
+            PRODUCTIVITY WORKSPACE
+          </Text>
         </View>
 
         <View style={styles.actionsContainer}>
-          {/* Add Task */}
           <Pressable
             style={styles.iconButton}
             onPress={() => router.push("/add-task")}
           >
-            <CirclePlus size={22} color="#FFFFFF" />
+            <CirclePlus size={22} color="#F04452" />
           </Pressable>
 
-          {/* Notifications */}
           <Pressable
             style={styles.iconButton}
             onPress={handleNotifications}
@@ -85,7 +86,6 @@ export default function TopNavbar() {
             <Bell size={21} color="#FFFFFF" />
           </Pressable>
 
-          {/* Profile */}
           <Pressable
             style={styles.iconButton}
             onPress={handleProfile}
@@ -105,14 +105,11 @@ export default function TopNavbar() {
             <Pressable
               key={item.id}
               onPress={() => router.navigate(item.route as any)}
-              style={[
-                styles.navItem,
-                isActive && styles.activeNavItem,
-              ]}
+              style={styles.navItem}
             >
               <Icon
                 size={17}
-                color={isActive ? "#FFFFFF" : "#A9A1B7"}
+                color={isActive ? "#F04452" : "#A1A1AA"}
               />
 
               <Text
@@ -123,6 +120,10 @@ export default function TopNavbar() {
               >
                 {item.title}
               </Text>
+
+              {isActive && (
+                <View style={styles.activeUnderline} />
+              )}
             </Pressable>
           );
         })}
@@ -133,19 +134,19 @@ export default function TopNavbar() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#100D18",
+    backgroundColor: "#101010",
     paddingHorizontal: 18,
     paddingTop: 12,
-    paddingBottom: 12,
+    paddingBottom: 0,
     borderBottomWidth: 1,
-    borderBottomColor: "#292236",
+    borderBottomColor: "#292929",
   },
 
   topRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 15,
+    marginBottom: 14,
   },
 
   brandContainer: {
@@ -154,13 +155,17 @@ const styles = StyleSheet.create({
 
   brand: {
     color: "#FFFFFF",
-    fontSize: 21,
-    fontWeight: "800",
-    letterSpacing: 0.3,
+    fontSize: 22,
+    fontWeight: "900",
+    letterSpacing: 0.2,
+  },
+
+  brandDot: {
+    color: "#F04452",
   },
 
   tagline: {
-    color: "#827A90",
+    color: "#888888",
     fontSize: 8,
     fontWeight: "700",
     letterSpacing: 1.5,
@@ -180,35 +185,39 @@ const styles = StyleSheet.create({
   navigationContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#211A30",
-    borderRadius: 12,
-    padding: 4,
     gap: 3,
   },
 
   navItem: {
     flex: 1,
-    minHeight: 39,
+    minHeight: 43,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    borderRadius: 9,
-    paddingHorizontal: 5,
-  },
-
-  activeNavItem: {
-    backgroundColor: "#7654D6",
+    paddingHorizontal: 4,
+    position: "relative",
   },
 
   navText: {
-    color: "#A9A1B7",
+    color: "#A1A1AA",
     fontSize: 11,
     fontWeight: "600",
   },
 
   activeNavText: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "800",
+  },
+
+  activeUnderline: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 3,
+    backgroundColor: "#F04452",
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
   },
 });
