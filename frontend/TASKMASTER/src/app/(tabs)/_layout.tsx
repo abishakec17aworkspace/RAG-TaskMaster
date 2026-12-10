@@ -10,11 +10,8 @@ export default function TabLayout() {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.container}>
-
-        {/* Static navigation - outside Tabs */}
         <TopNavbar />
 
-        {/* Only the screen content changes */}
         <View style={styles.content}>
           <Tabs
             screenOptions={{
@@ -22,14 +19,17 @@ export default function TabLayout() {
               animation: "fade",
               lazy: true,
               freezeOnBlur: true,
+              sceneStyle: {
+                backgroundColor: "#FFFFFF",
+              },
               tabBarStyle: {
                 display: "none",
               },
             }}
           >
+            <Tabs.Screen name="ai-generation" />
             <Tabs.Screen name="index" />
             <Tabs.Screen name="tasks" />
-            <Tabs.Screen name="ai-generation" />
 
             <Tabs.Screen
               name="groups"
@@ -39,7 +39,6 @@ export default function TabLayout() {
             />
           </Tabs>
         </View>
-
       </View>
     </SafeAreaView>
   );
@@ -48,15 +47,16 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#100D18",
+    backgroundColor: "#FFFFFF",
   },
 
   container: {
     flex: 1,
-    backgroundColor: "#100D18",
+    backgroundColor: "#FFFFFF",
   },
 
   content: {
     flex: 1,
+    backgroundColor: "#FFFFFF",
   },
 });

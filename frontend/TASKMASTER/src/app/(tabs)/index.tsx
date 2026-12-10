@@ -39,7 +39,7 @@ export default function HomeScreen() {
         >
           {/* WELCOME HEADER */}
 
-          <View style={styles.headingContainer}>
+          {/* <View style={styles.headingContainer}>
             <View>
               <Text style={styles.welcomeText}>
                 Welcome Back 👋
@@ -49,7 +49,7 @@ export default function HomeScreen() {
                 Here's your productivity overview.
               </Text>
             </View>
-          </View>
+          </View> */}
 
           {/* TASK STATISTICS */}
 

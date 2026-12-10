@@ -39,7 +39,10 @@ const stats = [
   },
 ] as const;
 
-// Smooth Circular Progress Component
+// --------------------------------------------------
+// COMPACT CIRCULAR PROGRESS
+// --------------------------------------------------
+
 function CircularProgress({
   value,
   percentage,
@@ -51,18 +54,18 @@ function CircularProgress({
   color: string;
   size: number;
 }) {
-  const strokeWidth = size * 0.075;
+  const strokeWidth = size * 0.085;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
-  const progress = Math.min(Math.max(percentage, 0), 100);
+  const progress = Math.min(
+    Math.max(percentage, 0),
+    100
+  );
 
   return (
     <View style={{ width: size, height: size }}>
-
       <Svg width={size} height={size}>
-
-        {/* Background Circle */}
         <Circle
           cx={size / 2}
           cy={size / 2}
@@ -72,7 +75,6 @@ function CircularProgress({
           fill="none"
         />
 
-        {/* Progress Circle */}
         <Circle
           cx={size / 2}
           cy={size / 2}
@@ -89,10 +91,8 @@ function CircularProgress({
           rotation="-90"
           origin={`${size / 2}, ${size / 2}`}
         />
-
       </Svg>
 
-      {/* Center Content */}
       <View style={styles.circleCenter}>
         <Text
           style={[
@@ -107,10 +107,13 @@ function CircularProgress({
           {percentage}%
         </Text>
       </View>
-
     </View>
   );
 }
+
+// --------------------------------------------------
+// MAIN COMPONENT
+// --------------------------------------------------
 
 export default function TaskStatsBar({
   total,
@@ -136,7 +139,8 @@ export default function TaskStatsBar({
   return (
     <View style={styles.container}>
 
-      {/* Heading */}
+      {/* HEADING */}
+
       <View style={styles.heading}>
         <View>
           <Text style={styles.title}>
@@ -157,54 +161,51 @@ export default function TaskStatsBar({
         </View>
       </View>
 
-      {/* Main Statistics Layout */}
+      {/* COMPACT STATISTICS */}
+
       <View style={styles.statsLayout}>
 
-        {/* Large Total Card */}
-        <View style={styles.totalCard}>
+        {/* TOTAL */}
 
+        <View style={styles.totalCard}>
           <Text style={styles.totalLabel}>
-            Total
+            TOTAL
           </Text>
 
           <CircularProgress
             value={total}
             percentage={total > 0 ? 100 : 0}
             color="#A855F7"
-            size={145}
+            size={105}
           />
 
           <Text style={styles.totalCaption}>
             All Tasks
           </Text>
-
         </View>
 
-        {/* 2 x 2 Statistics Grid */}
-        <View style={styles.grid}>
+        {/* 2 X 2 GRID */}
 
+        <View style={styles.grid}>
           {stats.map((stat) => (
             <View
               key={stat.key}
               style={styles.gridCard}
             >
-
               <CircularProgress
                 value={values[stat.key]}
                 percentage={getPercentage(
                   values[stat.key]
                 )}
                 color={stat.color}
-                size={76}
+                size={59}
               />
 
               <Text style={styles.gridLabel}>
                 {stat.label}
               </Text>
-
             </View>
           ))}
-
         </View>
 
       </View>
@@ -212,40 +213,46 @@ export default function TaskStatsBar({
   );
 }
 
+// --------------------------------------------------
+// STYLES
+// --------------------------------------------------
+
 const styles = StyleSheet.create({
 
   container: {
     width: "100%",
-    marginVertical: 14,
+    marginVertical: 8,
   },
 
-  // Heading
+  // HEADING
+
   heading: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 10,
   },
 
   title: {
     color: "#FFFFFF",
-    fontSize: 17,
+    fontSize: 14,
     fontWeight: "700",
   },
 
   description: {
     color: "#9993A8",
-    fontSize: 11,
-    marginTop: 4,
+    fontSize: 9,
+    marginTop: 2,
   },
 
-  // Overview Badge
+  // BADGE
+
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
     borderRadius: 20,
     backgroundColor: "rgba(168,85,247,0.12)",
     borderWidth: 1,
@@ -253,63 +260,66 @@ const styles = StyleSheet.create({
   },
 
   liveDot: {
-    width: 6,
-    height: 6,
+    width: 5,
+    height: 5,
     borderRadius: 5,
     backgroundColor: "#A855F7",
   },
 
   badgeText: {
     color: "#C084FC",
-    fontSize: 10,
+    fontSize: 8,
     fontWeight: "600",
   },
 
-  // Main Layout
+  // MAIN LAYOUT
+
   statsLayout: {
     flexDirection: "row",
-    gap: 10,
-    minHeight: 210,
+    gap: 8,
+    minHeight: 155,
   },
 
-  // Total Card
+  // TOTAL CARD
+
   totalCard: {
     flex: 1,
     minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 22,
+    paddingVertical: 8,
+    borderRadius: 16,
     backgroundColor: "rgba(22,17,34,0.88)",
     borderWidth: 1,
     borderColor: "rgba(168,85,247,0.25)",
     shadowColor: "#A855F7",
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowOpacity: 0.10,
+    shadowRadius: 8,
+    elevation: 3,
   },
 
   totalLabel: {
     color: "#C084FC",
-    fontSize: 12,
+    fontSize: 9,
     fontWeight: "700",
-    letterSpacing: 2,
-    marginBottom: 8,
+    letterSpacing: 1.5,
+    marginBottom: 6,
   },
 
   totalCaption: {
     color: "#9993A8",
-    fontSize: 10,
-    marginTop: 8,
+    fontSize: 8,
+    marginTop: 5,
   },
 
-  // Grid
+  // GRID
+
   grid: {
     flex: 1.25,
     minWidth: 0,
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    gap: 6,
   },
 
   gridCard: {
@@ -318,8 +328,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    borderRadius: 18,
+    paddingVertical: 5,
+    borderRadius: 13,
     backgroundColor: "rgba(22,17,34,0.88)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.09)",
@@ -327,12 +337,13 @@ const styles = StyleSheet.create({
 
   gridLabel: {
     color: "#F4F0FA",
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: "600",
-    marginTop: 7,
+    marginTop: 4,
   },
 
-  // Circular Progress
+  // CIRCLE CENTER
+
   circleCenter: {
     position: "absolute",
     top: 0,
@@ -351,7 +362,7 @@ const styles = StyleSheet.create({
 
   percentage: {
     color: "#A99AB9",
-    fontSize: 9,
+    fontSize: 7,
     marginTop: 1,
   },
 
