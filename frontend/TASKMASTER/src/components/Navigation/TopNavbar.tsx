@@ -30,11 +30,12 @@ export default function TopNavbar() {
     : "dashboard";
 
   const navigationItems = [
+    
     {
-      id: "dashboard",
-      title: "Dashboard",
-      icon: LayoutDashboard,
-      route: "/(tabs)",
+      id: "ai",
+      title: "AI Assistant",
+      icon: Sparkles,
+      route: "/(tabs)/ai-generation",
     },
     {
       id: "tasks",
@@ -43,10 +44,10 @@ export default function TopNavbar() {
       route: "/(tabs)/tasks",
     },
     {
-      id: "ai",
-      title: "AI Assistant",
-      icon: Sparkles,
-      route: "/(tabs)/ai-generation",
+      id: "dashboard",
+      title: "Dashboard",
+      icon: LayoutDashboard,
+      route: "/(tabs)",
     },
   ];
 

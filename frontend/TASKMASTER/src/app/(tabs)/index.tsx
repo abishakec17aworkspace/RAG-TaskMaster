@@ -395,9 +395,9 @@ const styles = StyleSheet.create({
   },
 
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 58,
-    paddingBottom: 115,
+    paddingHorizontal: 17,
+    paddingTop: 53,
+    paddingBottom: 100,
   },
 
   // HEADER
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 25,
+    marginBottom: 19,
   },
 
   greeting: {
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
 
   headerTitle: {
     color: COLORS.white,
-    fontSize: 27,
+    fontSize: 24,
     fontWeight: "800",
     letterSpacing: -0.7,
   },
@@ -430,9 +430,9 @@ const styles = StyleSheet.create({
   },
 
   headerIcon: {
-    width: 47,
-    height: 47,
-    borderRadius: 16,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     backgroundColor: "rgba(240,68,82,0.12)",
     borderWidth: 1,
     borderColor: "rgba(240,68,82,0.25)",
@@ -445,9 +445,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.cardBorder,
-    borderRadius: 22,
-    padding: 19,
-    marginBottom: 31,
+    borderRadius: 19,
+    padding: 16,
+    marginBottom: 24,
   },
 
   progressTop: {
@@ -501,13 +501,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 25,
-    marginBottom: 19,
+    marginTop: 19,
+    marginBottom: 15,
   },
 
   progressMessage: {
     color: COLORS.white,
-    fontSize: 21,
+    fontSize: 19,
     fontWeight: "800",
   },
 
@@ -518,9 +518,9 @@ const styles = StyleSheet.create({
   },
 
   progressCircle: {
-    width: 49,
-    height: 49,
-    borderRadius: 25,
+    width: 43,
+    height: 43,
+    borderRadius: 22,
     borderWidth: 2,
     borderColor: COLORS.red,
     alignItems: "center",
@@ -558,12 +558,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12,
   },
 
   sectionTitle: {
     color: COLORS.white,
-    fontSize: 19,
+    fontSize: 17,
     fontWeight: "800",
   },
 
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
 
   // DROPDOWN CARDS
   sectionsContainer: {
-    gap: 12,
+    gap: 9,
   },
 
   sectionCard: {
@@ -606,9 +606,9 @@ const styles = StyleSheet.create({
   },
 
   sectionPressable: {
-    minHeight: 79,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    minHeight: 68,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -621,9 +621,9 @@ const styles = StyleSheet.create({
   },
 
   sectionIcon: {
-    width: 43,
-    height: 43,
-    borderRadius: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     backgroundColor: "rgba(255,255,255,0.07)",
     alignItems: "center",
     justifyContent: "center",
@@ -640,21 +640,21 @@ const styles = StyleSheet.create({
 
   sectionItemTitle: {
     color: COLORS.white,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "700",
   },
 
   sectionItemSubtitle: {
     color: COLORS.muted,
-    fontSize: 11,
-    marginTop: 5,
+    fontSize: 10,
+    marginTop: 4,
   },
 
   sectionRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginLeft: 8,
+    gap: 10,
+    marginLeft: 7,
   },
 
   sectionNumber: {
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
   expandedContent: {
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.08)",
-    padding: 13,
+    padding: 11,
   },
 
   componentContainer: {
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
   // BOTTOM
   bottomMessage: {
     alignItems: "center",
-    marginTop: 30,
+    marginTop: 22,
   },
 
   bottomMessageText: {

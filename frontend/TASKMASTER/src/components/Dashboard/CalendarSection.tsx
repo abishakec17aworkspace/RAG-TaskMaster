@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: "#111113",
     borderRadius: 19,
-    padding: 15,
+    padding: 10,
     paddingTop: 17,
     borderWidth: 1,
     borderColor: "#303034",
@@ -530,13 +530,13 @@ const styles = StyleSheet.create({
 
   weekRow: {
     flexDirection: "row",
-    marginBottom: 9,
+    marginBottom: 4,
   },
 
   weekCell: {
     width: `${100 / 7}%`,
     alignItems: "center",
-    height: 25,
+    height: 20,
     justifyContent: "center",
   },
 
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   dateCell: {
     width: `${100 / 7}%`,
     alignItems: "center",
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
 
   dateButton: {

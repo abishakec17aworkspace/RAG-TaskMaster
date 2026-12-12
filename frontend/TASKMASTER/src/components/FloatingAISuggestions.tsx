@@ -29,7 +29,7 @@ import {
 // --------------------------------------------------
 
 const COLORS = {
-  red: "#F04452",
+  red: "#f04452",
   redDark: "#D93645",
   white: "#FFFFFF",
   background: "#111113",
