@@ -11,25 +11,21 @@ import type { ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
 import API_BASE_URL from "@/services/api";
 
-// 1. Authentication states
 type AuthStatus =
   | "loading"
   | "authenticated"
   | "unauthenticated"
   | "error";
 
-// 2. Define context properties
 interface AuthContextType {
   status: AuthStatus;
   checkAuth: () => Promise<boolean>;
 }
 
-// 3. Create context
 const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
 
-// 4. Create AuthProvider
 export function AuthProvider({
   children,
 }: {
@@ -37,31 +33,47 @@ export function AuthProvider({
 }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
 
-  // 5. Verify saved authentication token
   const checkAuth = useCallback(async (): Promise<boolean> => {
     try {
       const accessToken = await SecureStore.getItemAsync(
         "access_token"
       );
 
-      // No saved token
       if (!accessToken) {
         setStatus("unauthenticated");
         return false;
       }
 
-      // Verify token with backend
       const response = await fetch(
         `${API_BASE_URL}/auth/me`,
         {
           method: "GET",
           headers: {
             Authorization: `Bearer ${accessToken}`,
+            Accept: "application/json",
           },
         }
       );
 
-      // Invalid or expired token
+      // Read response safely
+      const responseText = await response.text();
+
+      let result: any = {};
+
+      try {
+        result = responseText
+          ? JSON.parse(responseText)
+          : {};
+      } catch {
+        result = {
+          detail: responseText,
+        };
+      }
+
+      console.log("AUTH VERIFICATION STATUS:", response.status);
+      console.log("AUTH VERIFICATION RESPONSE:", result);
+
+      // Only clear tokens when authentication is rejected
       if (response.status === 401) {
         await SecureStore.deleteItemAsync("access_token");
         await SecureStore.deleteItemAsync("refresh_token");
@@ -70,11 +82,15 @@ export function AuthProvider({
         return false;
       }
 
+      // Other backend errors should not automatically
+      // delete the saved session.
       if (!response.ok) {
-        throw new Error("Unable to verify authentication");
+        throw new Error(
+          result.detail ||
+          `Authentication verification failed: ${response.status}`
+        );
       }
 
-      // Token is valid
       setStatus("authenticated");
       return true;
 
@@ -86,7 +102,6 @@ export function AuthProvider({
     }
   }, []);
 
-  // 6. Provide authentication information
   return (
     <AuthContext.Provider
       value={{
@@ -99,7 +114,6 @@ export function AuthProvider({
   );
 }
 
-// 7. Custom hook
 export function useAuth() {
   const context = useContext(AuthContext);
 

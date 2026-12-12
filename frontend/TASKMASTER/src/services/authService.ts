@@ -1,7 +1,6 @@
 
 import API_BASE_URL from "./api";
 
-// Response types
 export interface AuthResponse {
   message: string;
   user: {
@@ -12,6 +11,27 @@ export interface AuthResponse {
   refresh_token: string | null;
   requires_email_confirmation?: boolean;
 }
+
+interface ApiErrorResponse {
+  detail?: string;
+  message?: string;
+}
+
+const parseResponse = async (response: Response) => {
+  const responseText = await response.text();
+
+  if (!responseText) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(responseText);
+  } catch {
+    return {
+      detail: responseText,
+    };
+  }
+};
 
 // Login API
 export const loginUser = async (
@@ -29,11 +49,15 @@ export const loginUser = async (
     }),
   });
 
-  const result = await response.json();
+  const result = (await parseResponse(
+    response
+  )) as AuthResponse & ApiErrorResponse;
 
   if (!response.ok) {
     throw new Error(
-      result.detail || "Login failed. Please try again."
+      result.detail ||
+      result.message ||
+      `Login failed. Server returned ${response.status}.`
     );
   }
 
@@ -56,11 +80,15 @@ export const signupUser = async (
     }),
   });
 
-  const result = await response.json();
+  const result = (await parseResponse(
+    response
+  )) as AuthResponse & ApiErrorResponse;
 
   if (!response.ok) {
     throw new Error(
-      result.detail || "Registration failed. Please try again."
+      result.detail ||
+      result.message ||
+      `Registration failed. Server returned ${response.status}.`
     );
   }
 

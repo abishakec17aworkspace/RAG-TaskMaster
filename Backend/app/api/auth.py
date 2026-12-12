@@ -1,35 +1,52 @@
 
-from fastapi import APIRouter, HTTPException, status
-from fastapi import Depends
+import uuid
+
+from fastapi import APIRouter, HTTPException, status, Depends
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.core.security import get_current_user
-from app.schemas.auth import RefreshRequest, RefreshResponse
-from app.schemas.auth import LogoutRequest, LogoutResponse
-
-
 from app.core.supabase import get_supabase_client
+from app.core.database import get_db
+
+from app.model import UserProfile
+
 from app.schemas.auth import (
     SignupRequest,
     SignupResponse,
     LoginRequest,
-    LoginResponse
+    LoginResponse,
+    RefreshRequest,
+    RefreshResponse,
+    LogoutRequest,
+    LogoutResponse,
 )
+
 
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
 )
 
-supabase=get_supabase_client()
 
+# =====================================================
 # SIGNUP API
+# =====================================================
+
 @router.post(
     "/signup",
     response_model=SignupResponse,
     status_code=status.HTTP_201_CREATED
 )
-def signup(data: SignupRequest):
+def signup(
+    data: SignupRequest,
+    db: Session = Depends(get_db)
+):
 
     try:
+        supabase = get_supabase_client()
+
+        # STEP 1: Create user in Supabase Authentication
         response = supabase.auth.sign_up({
             "email": data.email,
             "password": data.password
@@ -41,31 +58,109 @@ def signup(data: SignupRequest):
                 detail="Signup failed"
             )
 
+        # STEP 2: Get Auth user information
+        user_id = uuid.UUID(str(response.user.id))
+        user_email = response.user.email
+
+        if not user_email:
+            raise HTTPException(
+                status_code=400,
+                detail="User email is unavailable"
+            )
+
+        # STEP 3: Check whether profile already exists
+        existing_profile = (
+            db.query(UserProfile)
+            .filter(UserProfile.id == user_id)
+            .first()
+        )
+
+        # STEP 4: Create profile if it does not exist
+        if existing_profile is None:
+
+            new_profile = UserProfile(
+                id=user_id,
+                email=user_email,
+                full_name=None
+            )
+
+            db.add(new_profile)
+            db.commit()
+            db.refresh(new_profile)
+
+        # STEP 5: Return signup response
         session = response.session
 
         return {
             "message": "Registration successful",
             "user": {
-                "id": response.user.id,
+                "id": str(response.user.id),
                 "email": response.user.email
             },
             "requires_email_confirmation": session is None,
-            "access_token": session.access_token if session else None,
-            "refresh_token": session.refresh_token if session else None
+            "access_token": (
+                session.access_token if session else None
+            ),
+            "refresh_token": (
+                session.refresh_token if session else None
+            )
         }
 
     except HTTPException:
+        db.rollback()
         raise
 
+    except SQLAlchemyError as error:
+        db.rollback()
+
+        print("Signup database error:", error)
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Your Auth account may have been created, "
+                "but profile storage failed. Please check the database."
+            )
+        )
+
     except Exception as error:
-        print("Signup error:", error)
+        db.rollback()
+
+        error_message = str(error)
+        print("Signup error:", error_message)
+
+        # Handle Supabase email rate limit
+        if "email rate limit exceeded" in error_message.lower():
+
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    "Email rate limit exceeded. "
+                    "Please wait before trying again."
+                )
+            )
+
+        # Handle duplicate email
+        if (
+            "user already registered" in error_message.lower()
+            or "already registered" in error_message.lower()
+        ):
+
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email already exists."
+            )
+
         raise HTTPException(
             status_code=400,
-            detail="Signup failed. Check your credentials or Supabase configuration."
+            detail="Signup failed. Please check your details and try again."
         )
 
 
+# =====================================================
 # LOGIN API
+# =====================================================
+
 @router.post(
     "/login",
     response_model=LoginResponse
@@ -73,12 +168,15 @@ def signup(data: SignupRequest):
 def login(data: LoginRequest):
 
     try:
+        supabase = get_supabase_client()
+
         response = supabase.auth.sign_in_with_password({
             "email": data.email,
             "password": data.password
         })
 
         if response.user is None or response.session is None:
+
             raise HTTPException(
                 status_code=401,
                 detail="Invalid login credentials"
@@ -87,7 +185,7 @@ def login(data: LoginRequest):
         return {
             "message": "Login successful",
             "user": {
-                "id": response.user.id,
+                "id": str(response.user.id),
                 "email": response.user.email
             },
             "access_token": response.session.access_token,
@@ -99,25 +197,73 @@ def login(data: LoginRequest):
 
     except Exception as error:
         print("Login error:", error)
+
         raise HTTPException(
             status_code=401,
-            detail="Login failed. Check your credentials or email confirmation."
+            detail=(
+                "Login failed. Check your credentials "
+                "or email confirmation."
+            )
         )
 
 
+# =====================================================
+# CURRENT USER API
+# =====================================================
 
 @router.get("/me")
-def get_my_profile(current_user=Depends(get_current_user)):
-    return {
-        "message": "Authenticated successfully",
-        "user": {
-            "id": current_user.id,
-            "email": current_user.email
+def get_my_profile(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    try:
+        user_id = uuid.UUID(str(current_user.id))
+
+        profile = (
+            db.query(UserProfile)
+            .filter(UserProfile.id == user_id)
+            .first()
+        )
+
+        if profile is None:
+
+            raise HTTPException(
+                status_code=404,
+                detail="User profile not found"
+            )
+
+        return {
+            "message": "Authenticated successfully",
+            "user": {
+                "id": str(profile.id),
+                "email": profile.email,
+                "full_name": profile.full_name,
+                "created_at": profile.created_at,
+                "updated_at": profile.updated_at
+            }
         }
-    }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        print("Profile retrieval error:", error)
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve user profile"
+        )
 
 
-@router.post("/refresh", response_model=RefreshResponse)
+# =====================================================
+# REFRESH TOKEN API
+# =====================================================
+
+@router.post(
+    "/refresh",
+    response_model=RefreshResponse
+)
 def refresh_access_token(data: RefreshRequest):
 
     try:
@@ -128,6 +274,7 @@ def refresh_access_token(data: RefreshRequest):
         )
 
         if response.session is None:
+
             raise HTTPException(
                 status_code=401,
                 detail="Invalid or expired refresh token"
@@ -151,7 +298,14 @@ def refresh_access_token(data: RefreshRequest):
         )
 
 
-@router.post("/logout", response_model=LogoutResponse)
+# =====================================================
+# LOGOUT API
+# =====================================================
+
+@router.post(
+    "/logout",
+    response_model=LogoutResponse
+)
 def logout(data: LogoutRequest):
 
     try:
@@ -176,4 +330,4 @@ def logout(data: LogoutRequest):
         raise HTTPException(
             status_code=401,
             detail="Unable to logout. Invalid session."
-        )    
+        )
